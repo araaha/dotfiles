@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=yavcpdf
+GenericName=PDF Viewer
+Comment=A minimal, keyboard-driven PDF viewer
+Exec=yavcpdf --geometry 2880x1800 %f
+Icon=application-pdf
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=yavcpdf
