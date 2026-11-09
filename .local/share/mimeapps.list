@@ -2,10 +2,10 @@
 text/html=firefox.desktop;
 application/x-shellscript=nvim.desktop;
 inode/directory=yazi.desktop;
-application/epub+zip=sioyek.desktop;
+application/epub+zip=yavcpdf.desktop;
 application/mxf=mpv.desktop;
 application/ogg=mpv.desktop;
-application/pdf=sioyek.desktop;
+application/pdf=yavcpdf.desktop;
 application/pkcs10=gcr-viewer.desktop;
 application/pkcs10+pem=gcr-viewer.desktop;
 application/pkcs12=gcr-viewer.desktop;
