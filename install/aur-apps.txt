@@ -1,13 +1,13 @@
 chroncal-bin
 downgrade
 glimpse-pager
+yavcpdf-bin
 lazydocker-bin
 localsend-bin
 mdcat-bin
 megacmd-bin
 pdfcraft-bin
 photocraft-bin
-sioyek-dev
 ticker
 ttf-ms-fonts
 uair
