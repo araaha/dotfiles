@@ -27,7 +27,7 @@ map("n", "<C-e>", ":b#<CR>", { silent = true })
 map({ "n", "v" }, "<C-PageDown>", ":m .+1<CR>", { silent = true })
 map({ "n", "v" }, "<C-PageUp>", ":m .-2<CR>", { silent = true })
 map("n", "X", function()
-    local preview = package.loaded["features.definition-preview"]
+    local preview = require("features.definition-preview")
     if preview and preview.close_if_active() then return end
     vim.cmd("bdelete!")
 end, { silent = true, desc = "Close definition previews or delete the buffer" })
@@ -95,6 +95,17 @@ for _, key in ipairs({ "w", "e", "b", "ge" }) do
     map({ "n", "x", "o" }, key, function()
         return require("features.neowords").motion(key)
     end, { expr = true, desc = "Subword motion " .. key })
+end
+
+for _, key in ipairs({ "(", ")", "[", "]", "{", "}", ">", '"', "'", "`", " ", "<BS>", "<C-H>", "<C-W>", "<CR>", "<S-CR>" }) do
+    map("i", key, function()
+        return require("features.autoclose").handle(key, false)
+    end, { expr = true, desc = "Autoclose " .. key })
+    if key ~= "<CR>" and key ~= "<S-CR>" then
+        map("c", key, function()
+            return require("features.autoclose").handle(key, true)
+        end, { expr = true, desc = "Autoclose " .. key })
+    end
 end
 
 
