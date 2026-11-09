@@ -70,7 +70,7 @@ return {
             "as",
             function()
                 require("nvim-treesitter-textobjects.select")
-                    .select_textobject("@scope", "locals")
+                    .select_textobject("@local.scope", "locals")
             end,
             mode = { "x", "o" },
         },
