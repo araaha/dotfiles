@@ -224,6 +224,11 @@
         <command>sh -c "cliphist list | rofi -dmenu -p ' 󰅍 ' -display-columns 2 | cliphist decode | wl-copy"</command>
       </action>
     </keybind>
+    <keybind key="C-A-e">
+      <action name="Execute">
+        <command>rofi -show window</command>
+      </action>
+    </keybind>
     <keybind key="C-A-t">
       <!-- Native Wayland dropdown: hide it when focused, otherwise raise the
            existing instance, or launch it when no instance exists. -->
@@ -355,7 +360,28 @@
       <command>playerctl play-pause</command>
       </action>
     </keybind>
-        <keybind key="C-A-l">
+    <keybind key="W-x">
+      <action name="Execute">
+      <command>warpd --hint</command>
+      </action>
+    </keybind>
+    <keybind key="W-c">
+      <action name="Execute">
+      <command>warpd --normal</command>
+      </action>
+    </keybind>
+    <!-- Small scroll increments; hold the shortcut to repeat. -->
+    <keybind key="W-n">
+      <action name="Execute">
+        <command>wlrctl pointer scroll 20 0</command>
+      </action>
+    </keybind>
+    <keybind key="W-m">
+      <action name="Execute">
+        <command>wlrctl pointer scroll -20 0</command>
+      </action>
+    </keybind>
+    <keybind key="C-A-l">
       <action name="GoToDesktop">
         <to>right</to>
         <wrap>no</wrap>
