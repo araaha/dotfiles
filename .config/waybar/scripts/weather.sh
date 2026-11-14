@@ -67,6 +67,6 @@ case "$code" in
 esac
 
 output="$temp° ($feels°) $sunset"
-[ -n "$condition" ] && output="$output $condition"
+[ -n "$condition" ] && output="$output ($condition)"
 
 printf '%s\n' "$output" | tee "$cache" | render
