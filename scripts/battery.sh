@@ -29,7 +29,7 @@ check_battery() {
     if (( level <= 20 && state != 1 )); then
         if (( ! notified_low )); then
             dunstify -u CRITICAL -t 1000 \
-                "Battery level is ${level}%!"
+                "${level}%"
             notified_low=1
         fi
     else
@@ -41,7 +41,7 @@ check_battery() {
     if (( level >= 80 && state == 1 )); then
         if (( level != notified_high_at )); then
             dunstify -u CRITICAL -t 10000 \
-                "Battery level is ${level}%! Unplug"
+                "${level}%"
             notified_high_at=$level
         fi
     else
