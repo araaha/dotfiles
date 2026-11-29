@@ -196,8 +196,8 @@ x-scheme-handler/www=firefox.desktop;
 x-scheme-handler/about=firefox.desktop;
 x-scheme-handler/unknown=firefox.desktop;
 x-scheme-handler/codex=chatgpt.desktop
-
 x-terminal-emulator=Alacritty.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]
 application/x-shellscript=nvim.desktop;
