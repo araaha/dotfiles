@@ -15,6 +15,16 @@
 #   -2  like -1, with the statusline initially hidden
 cmdheight = -2
 
+# Print the input and exit, without paging, if all of it fits on the screen,
+# like less -F. A stream still open after half a second is paged as usual, and
+# so is input with escape sequences other than SGR styles, and any input while
+# following.
+quit-if-one-screen = false
+
+# Leave the last screen of text in the terminal on exit instead of restoring
+# what was there before, like less -X.
+no-clear = false
+
 # Keep the view at the end of the input as it grows (toggle with F).
 follow = false
 
@@ -26,6 +36,12 @@ follow-name = false
 # to 1 (top), with 0.5 in the middle.
 # Write fractions as 0.5 or ".5", not .5.
 jump-target = 0.5
+
+# Lines that ]] and [[ jump between: a regular expression, matched like a
+# search but case-sensitively, against the text without its styling. The
+# default matches a git commit, a diff file or hunk, and a man page heading
+# such as NAME or SEE ALSO. Also :set section-pattern=REGEX.
+#section-pattern = '^(commit [0-9a-f]{7,}|diff --git |@@ |[A-Z][A-Z0-9 ()-]*[A-Z0-9)]$)'
 
 # Name shown for the input in the statusline. Standard input defaults to
 # $MAN_PN, which man(1) sets to the page name.
@@ -45,6 +61,11 @@ line-numbers = false
 # truecolor terminal, detected from COLORTERM or a -direct or -truecolor TERM.
 hex-colors = true
 
+# Highlight the line at the jump-target row, like vim's cursorline (toggle with
+# t l, or :set cursorline). It is the line $line names, and every row of it
+# when it wraps.
+#current-line = false
+
 # Width of East Asian ambiguous characters: 1 or 2 cells.
 ambiguous-width = 1
 
@@ -52,6 +73,14 @@ ambiguous-width = 1
 [display.line-number-style]
 #fg = "bright-black"
 #bg = ""
+
+# Current line colors. The background replaces the text's; text keeps its own
+# colors unless fg is set. Search matches stay visible on top. Text whose own
+# fg is bright-black (such as comments in bat or delta output) is hard to read
+# on the default bg; set fg or a different bg if so.
+#[display.current-line-style]
+#fg = ""
+#bg = "bright-black"
 
 # How unprintable characters are shown: one character, one cell wide (default
 # U+FFFD), in the text's colors unless set.
@@ -165,6 +194,8 @@ cancel = ["<C-c>"]
 #toggle-wrap = ["w"]
 #toggle-line-numbers = ["#"]
 #toggle-hex-colors = ["R"]
+#toggle-highlight = ["t", "s"]
+#toggle-current-line = ["t", "l"]
 #search-forward = ["/"]
 #search-backward = ["?"]
 #search-next = ["n"]
@@ -173,6 +204,8 @@ cancel = ["<C-c>"]
 #filter = ["&"]
 #set-mark = ["m"]                   # then the mark's letter
 #jump-to-mark = ["'"]               # then the mark's letter, or ' to go back
+#next-section = ["]", "]"]          # a count jumps that many sections
+#previous-section = ["[", "["]
 #edit = ["v"]
 #help = ["g", "?"]
 
@@ -201,6 +234,12 @@ cancel = ["<C-c>"]
 # background = true. Its environment has $file, the file's absolute path
 # (empty for standard input), and $line, the line at the jump target. Quote
 # "$file" as in any shell script. The keys may not be bound to anything else.
+#
+# A name makes it run from ":NAME args" too, with or without keys. The text
+# after the name is in $args and split like a POSIX shell into $1, $2, ...;
+# key-bound runs have an empty $args, and $0 is "glimpse". Names match
+# [A-Za-z_][A-Za-z0-9_-]*, are unique, and may not be built-in commands.
 [[run]]
+name = "nvim"
 keys = ["s", "h"]
 command = 'nvim +$line "$file"'
