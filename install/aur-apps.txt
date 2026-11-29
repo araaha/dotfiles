@@ -1,4 +1,3 @@
-chroncal-bin
 downgrade
 glimpse-pager
 yavcpdf-bin
