@@ -8,14 +8,23 @@ cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar-weather"
 
 render() {
     # Use proportional separators; Meslo's monospace cells keep thin spaces wide.
-    sed 's/[  ]/<span font_family="sans-serif" size="small"> <\/span>/g'
+    sed 's/[  ]/<span font_family="sans-serif" size="small"> <\/span>/g' |
+    sed 's/\(\|\|\|\|\|\|\|\|\|\|\|\|\|\|\|\)/<span font_family="Weather Icons">\1<\/span>/g'
+}
+
+# Print Waybar JSON: line 1 is the bar text, line 2 the sunset tooltip.
+emit() {
+    jq -nc \
+        --arg text "$(printf '%s\n' "$1" | sed -n 1p | render)" \
+        --arg tooltip "$(printf '%s\n' "$1" | sed -n 2p | render)" \
+        '{text: $text, tooltip: $tooltip}'
 }
 
 fallback() {
     if [ -r "$cache" ]; then
-        render < "$cache"
+        emit "$(cat "$cache")"
     else
-        printf '%s\n' "Weather unavailable"
+        emit "Weather unavailable"
     fi
     exit 0
 }
@@ -26,7 +35,7 @@ weather=$(curl -fs --get \
     "$api" \
     --data-urlencode "latitude=$latitude" \
     --data-urlencode "longitude=$longitude" \
-    --data-urlencode "current=temperature_2m,apparent_temperature,weather_code" \
+    --data-urlencode "current=temperature_2m,apparent_temperature,weather_code,is_day" \
     --data-urlencode "daily=sunset" \
     --data-urlencode "timezone=$timezone" \
     --data-urlencode "forecast_days=1") || fallback
@@ -36,7 +45,8 @@ values=$(printf '%s\n' "$weather" | jq -er '
         .current.temperature_2m,
         .current.apparent_temperature,
         .current.weather_code,
-        .daily.sunset[0]
+        .daily.sunset[0],
+        .current.is_day
     ]
     | if any(.[]; . == null)
       then error("missing data")
@@ -44,7 +54,7 @@ values=$(printf '%s\n' "$weather" | jq -er '
       end
 ') || fallback
 
-IFS="$(printf '\t')" read -r temp feels code sunset <<EOF
+IFS="$(printf '\t')" read -r temp feels code sunset is_day <<EOF
 $values
 EOF
 
@@ -55,18 +65,29 @@ feels=$(printf '%.0f' "$feels")
 
 sunset=${sunset#*T}
 sunset=$(printf '%.5s' "$sunset")
+# Set the condition to the day icon ($1) or the night icon ($2).
+icon() {
+    if [ "$is_day" = 1 ]; then condition=$1; else condition=$2; fi
+}
+
 condition=""
 case "$code" in
-    51|53|55)             condition="Drizzle" ;;
-    56|57)                condition="Freezing drizzle" ;;
-    61|63|65)             condition="Rain" ;;
-    66|67)                condition="Freezing rain" ;;
-    71|73|75|77|85|86)    condition="Snow" ;;
-    80|81|82)             condition="Showers" ;;
-    95|96|97|99)          condition="Thunderstorm" ;;
+    0)                    icon "" "" ;;  # clear sky: day, night
+    1)                    icon "" "" ;;  # mainly clear: day, night
+    2)                    icon "" "" ;;  # partly cloudy: day, night
+    3)                    condition="" ;;  # overcast
+    45|48)                icon "" "" ;;  # fog and rime fog: day, night
+    51|53|55)             condition="" ;;  # drizzle
+    56|57)                condition="" ;;  # freezing drizzle
+    61|63|65)             condition="" ;;  # rain
+    66|67)                condition="" ;;  # freezing rain
+    71|73|75|77|85|86)    condition="" ;;  # snow and snow showers
+    80|81|82)             condition="" ;;  # rain showers
+    95|96|97|99)          condition="" ;;  # thunderstorm
 esac
 
-output="$temp° ($feels°) $sunset"
-[ -n "$condition" ] && output="$output ($condition)"
+output="$feels°${condition:+  $condition}"
+tooltip="$sunset"
 
-printf '%s\n' "$output" | tee "$cache" | render
+printf '%s\n' "$output" "$tooltip" > "$cache"
+emit "$(cat "$cache")"
