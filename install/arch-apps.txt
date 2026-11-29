@@ -43,7 +43,6 @@ neovim
 noto-fonts-cjk
 noto-fonts-emoji
 oath-toolkit
-opencode
 openssh
 ouch
 pamixer
