@@ -8,6 +8,7 @@ pdfcraft-bin
 photocraft-bin
 ticker
 ttf-ms-fonts
+ttf-weather-icons
 uair
 witr-bin
 wl-gammarelay-rs
