@@ -58,6 +58,7 @@ resvg
 ripgrep
 rofi
 rofi-calc
+rqbit
 ruff
 rust
 shellcheck-bin

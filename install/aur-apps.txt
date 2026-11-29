@@ -10,7 +10,6 @@ photocraft-bin
 ticker
 ttf-ms-fonts
 uair
-webtorrent-cli
 witr-bin
 wl-gammarelay-rs
 xdg-desktop-portal-termfilechooser-nosystemd-git
