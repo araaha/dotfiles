@@ -34,6 +34,8 @@ font_size = 20.0          # label size at 100% zoom and the largest it gets, in 
 scale = false              # shrink labels as you zoom out; false keeps them at font_size
 scale_factor = 1.0
 min_font_size = 4.0       # the smallest a label gets when scaling
+grid_size = 100.0       # the side of a cell of the grid that place_note, place_text... cut the current page into, in page points; at least 5, so that the grid stays small
+place_step = 12.0       # how far place_left, place_right, place_up and place_down move the preview, in page points
 
 [hotbar]
 position = "bottom"       # top, bottom, left or right
@@ -143,6 +145,8 @@ toggle_portal_window = ["<f12>"]
 toggle_toc = ["<tab>"]
 toggle_statusbar = ["<C-s>"]
 toggle_hotbar = ["tt"]
+show_bookmarks = ["gb"]       # the named bookmarks
+show_annotations = ["ga"]     # your highlights, notes and other annotations
 tool_highlight = ["th"]
 tool_draw = ["td"]
 tool_erase = ["te"]
@@ -166,6 +170,18 @@ toggle_fullscreen = ["<A-f>"]
 reload = ["R"]
 quit = ["q", "zq", "<C-w>"]
 open = ["<C-t>"]         # the desktop's file chooser
+place_note = ["an"]
+place_text = ["aT"]
+place_date = ["aD"]
+place_check = ["aC"]
+place_cross = ["aX"]
+place_dot = ["aO"]
+place_line = ["aL"]
+place_sign = ["aS"]
+place_left = ["h"]
+place_right = ["l"]
+place_up = ["k"]
+place_down = ["j"]
 # Editing in the bars, the contents filter and the password field, and nowhere else: `<left>` still scrolls in the
 # document. A key that types a character can't be used here.
 edit_left = ["<left>"]
