@@ -297,11 +297,6 @@ local function set_statusline(state)
         return
     end
 
-    if vim.bo.filetype == "opencode_output" or vim.bo.filetype == "opencode" then
-        vim.opt_local.statusline = " "
-        return
-    end
-
     vim.opt_local.statusline = "%{%v:lua.Statusline." .. state .. "()%}"
 end
 
