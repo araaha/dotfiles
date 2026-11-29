@@ -1,0 +1,62 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cargo fmt --check)",
+      "Bash(cargo fmt --check *)",
+      "Bash(cargo tree)",
+      "Bash(cargo tree *)",
+      "Bash(pacman -Q*)"
+    ]
+  },
+  "model": "sonnet",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '\"\\(.cwd | split(\"/\") | last)\\n\\(.last_assistant_message // \"Response finished\" | .[0:200])\"' | { IFS= read -r t; dunstify -t 1200 -a \"Claude Code\" -u low \"Claude: $t\"; }",
+            "async": true
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "gopls-lsp@claude-plugins-official": true,
+    "lua-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true,
+    "context7@anthropic-plugin-directory": true,
+    "runpod@runpod": true
+  },
+  "extraKnownMarketplaces": {
+    "runpod": {
+      "source": {
+        "source": "github",
+        "repo": "runpod/runpod-plugins-official"
+      }
+    }
+  },
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 200000
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "medium"
+    },
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium",
+      "autoCompactWindow": 200000
+    }
+  },
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
+  "theme": "dark-ansi",
+  "editorMode": "vim",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
+}
