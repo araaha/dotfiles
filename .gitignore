@@ -8,3 +8,15 @@ mimeinfo.cache
 
 # Zsh bytecode is rebuilt locally.
 *.zwc
+
+# Claude Code: track only the hand-written config; everything else in this
+# directory is live state (credentials, history, sessions, memory, transcripts).
+.config/claude/*
+!.config/claude/settings.json
+!.config/claude/keybindings.json
+!.config/claude/agents/
+.config/claude/agents/*
+!.config/claude/agents/*.md
+# Track hand-written skills, not the ones synced from claude.ai.
+!.config/claude/skills/
+.config/claude/skills/synced/
