@@ -66,8 +66,7 @@ family = "MesloLGS NF"
 alphabet = "werasdfcvjlk"
 
 [[hints.enabled]]
-# Recover wrapped URLs from this Alacritty window's tmux panes.
-command         = "open-url"
+command         = "xdg-open"
 hyperlinks      = true
 post_processing = true
 regex           = "(ipfs:|ipns:|magnet:|mailto:|gemini:|gopher:|https:|http:|news:|file:|git:|ssh:|ftp:)[^\u0000-\u001F\u007F-<>\"\\s{-}\\^⟨⟩`]+"
