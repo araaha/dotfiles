@@ -2,7 +2,7 @@ downgrade
 glimpse-pager
 yavcpdf-bin
 lazydocker-bin
-localsend-bin
+localsend-cli-bin
 mdcat-bin
 megacmd-bin
 pdfcraft-bin
