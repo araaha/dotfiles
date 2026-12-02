@@ -26,5 +26,6 @@ alias shutdown="sudo poweroff"
 alias ticker='ticker --sort=user --config="$HOME/.config/.ticker.yaml"'
 alias tree="tree --noreport -C"
 bat() {
+    [[ $1 == cache ]] && { command bat "$@"; return }
     command bat --paging=always --pager="glimpse --label ${(q)1}" "$@"
 }
