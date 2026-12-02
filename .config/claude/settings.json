@@ -43,10 +43,32 @@
       "autoCompactWindow": 200000
     },
     "claude-fable-5-2": {
-      "effortLevel": "medium"
+      "effortLevel": "medium",
+      "autoCompactWindow": 200000
     },
     "claude-sonnet-5-5": {
       "effortLevel": "medium",
+      "autoCompactWindow": 200000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 200000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 200000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 200000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 200000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 200000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 200000
+    },
+    "claude-opus-4-7": {
       "autoCompactWindow": 200000
     }
   },
