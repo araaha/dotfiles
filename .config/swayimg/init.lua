@@ -27,7 +27,7 @@ swayimg.imagelist.fsmon = false
 
 swayimg.text.visible = false
 swayimg.text.font = "MesloLGS NF Regular"
-swayimg.text.size = 12
+swayimg.text.size = 14
 swayimg.text.spacing = 0
 swayimg.text.padding = 6
 swayimg.text.color = colors.foreground
