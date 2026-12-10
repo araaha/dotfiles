@@ -248,14 +248,14 @@
         </then>
         <none>
           <action name="Execute">
-            <command>alacritty --class Dropdown --title Dropdown -o 'window.opacity=0.55' -e tmux</command>
+            <command>alacritty msg create-window --class Dropdown --title Dropdown -o 'window.opacity=0.55' -e tmux</command>
           </action>
         </none>
       </action>
     </keybind>
     <keybind key="C-A-a">
       <action name="Execute">
-        <command>alacritty -o 'window.startup_mode="Maximized"' -o 'window.opacity=1' -e tmux</command>
+        <command>alacritty msg create-window -o 'window.startup_mode="Maximized"' -o 'window.opacity=1' -e tmux</command>
       </action>
     </keybind>
     <keybind key="C-A-h">

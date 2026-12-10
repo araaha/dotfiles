@@ -18,6 +18,7 @@ wireplumber &
 wpctl set-volume @DEFAULT_AUDIO_SINK@ 80% &
 mpris-proxy &
 chroncal alarm daemon &
+alacritty --daemon &
 xremap --watch=config,device ~/.config/xremap/config.yml &
 gdbus call --session --dest rs.wl-gammarelay --object-path / --method org.freedesktop.DBus.Properties.Set rs.wl.gammarelay Temperature '<uint16 4000>'
 dunst &
