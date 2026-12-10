@@ -1,200 +1,73 @@
-theme = "dark"            # a name under [themes]; `toggle_theme` cycles through them
-font = "MesloLGS NF"      # any fontconfig name; "" keeps the built-in interface font
-font_size = 20.0
+font = "MesloLGS NF"
 
 [view]
-page_gap = 6.0            # points between pages
-fit_width_ratio = 0.6     # `fit_width` fills this share of the window
-zoom_step = 1.2
-min_zoom = 0.1
-max_zoom = 16.0
-scroll_step = 60.0        # h/j/k/l, in interface pixels
-prefetch_pages = 2        # pages rendered ahead of and behind the view
-prefetch_text = true      # read every page's text in the background, for search and smart jumps
-texture_budget_mb = 256
-smartcase = true          # an upper-case letter makes a search case sensitive
-decorations = false       # window title bar
-restore_position = true   # reopen a document where you left it
-highlight_links = true    # tint links to places in the document; `toggle_links` turns it off
-fullscreen = false        # start in fullscreen; `toggle_fullscreen` switches
-border = 3.0              # width of the outline, 0 to 8, around the menu, hotbar, contents, signature pad, notes, overview and portal window, in the theme's ui_accent; 0 for none
-jump_position = 50        # where a jump to a link, smart jump or contents entry puts its target: percent of the window height from the bottom (0) to the top (100); 50 centres it
+max_zoom = 128.0
+border = 3.0
+caret = "block"
 
 [statusbar]
 visible = false
-# Sections are separated by " | ". A section whose fields are all empty is dropped.
-# Fields: {page} {pages} {label} {percent} {zoom} {chapter} {title} {file} {mode} {pending}
-#         {search} {selection} {message}
-left = "Page {page} / {pages} | {chapter}"
-right = "{mode} | {pending} | {selection} | {search} | {message} | {file}"
+[[statusbar.left]]
+text = "{mode}"
+priority = 100
+[[statusbar.left]]
+text = "{file}"
+priority = 10
+style = "mode"
+invert= true
+[[statusbar.left]]
+text = "{pending}"
+priority = 60
+style = "pending"
+[[statusbar.right]]
+text = "{message}"
+priority = 80
+[[statusbar.right]]
+text = "{search}"
+style = "search"
+priority = 70
+[[statusbar.right]]
+text = "{page}/{pages}"
+style = "page"
+priority = 90
 
 [hints]
 alphabet = "jklhefgdiabcmnopqrstuvxyz"
-font_size = 20.0          # label size at 100% zoom and the largest it gets, in points
-scale = false              # shrink labels as you zoom out; false keeps them at font_size
-scale_factor = 1.0
-min_font_size = 4.0       # the smallest a label gets when scaling
-grid_size = 100.0       # the side of a cell of the grid that place_note, place_text... cut the current page into, in page points; at least 5, so that the grid stays small
-place_step = 12.0       # how far place_left, place_right, place_up and place_down move the preview, in page points
-
-[hotbar]
-position = "bottom"       # top, bottom, left or right
-colors = ["#fabd2f", "#83a598", "#b8bb26", "#fb4934", "#d3869b"]
-stroke_width = 2.0        # points
-fill_size = 12.0          # size of fill & sign text and marks, in points
-date_format = "%Y-%m-%d"  # the fill & sign date, as strftime
-
-[overview]
-width = 0.8               # share of the view, from 0 to 1
-height = 0.5
-x = 0.0                   # where its centre is, from -1 (left) to 1 (right)
-y = 0.0                   # from -1 (top) to 1 (bottom)
-
-[portal]
-width = 720.0
-height = 480.0
+font_size = 20.0
+scale = false
+grid_size = 100.0
+place_step = 12.0
 
 [themes.dark]
-background = "#242424"        # behind the pages
-page = "#242424"
-page_text = "#ebdbb2"
-recolor = true                # false shows the document's own colours
-ui_background = "#242424"
-ui_text = "#ebdbb2"
-ui_accent = "#83a598"
-hint_key2_background = "#fabd2f"   # the keys after the next one
-hint_key2_text = "#242424"
-hint_key1_background = "#83a598"   # the key of a hint to press next
-hint_key1_text = "#242424"
-hint_link = "#fabd2f66"            # over the links that hint_link numbers
-search = "#458588aa"
-search_current = "#fabd2faa"
-selection = "#83a59888"
-link = "#0000ff55"            # links to places in the document
+background = "#242424"
+hint_key1 = { background = "#83a598", text = "#242424" }
+hint_key2 = { background = "#fabd2f", text = "#242424" }
+caret = "#9cd365aa"
+roles.page   = { background = "#83a598", text = "#242424" }
+roles.file   = { background = "#242424", text = "#83a598" }
+roles.search = { background = "#ebdbb2", text = "#242424" }
+roles.pending = { background = "#242424", text = "#ebdbb2" }
+roles.info = { background = "#242424", text = "#ebdbb2" }
 
 [themes.light]
 background = "#ebdbb2"
-page = "#ebdbb2"
-page_text = "#242424"
-recolor = true
-ui_background = "#ebdbb2"
-ui_text = "#242424"
-ui_accent = "#458588"
-hint_key1_background = "#458588"
-hint_key1_text = "#83a598"
-hint_key2_background = "#458588"
-hint_key2_text = "#D8A657"
-hint_link = "#d7992166"
-search = "#45858866"
-search_current = "#d79921aa"
-selection = "#45858866"
-link = "#0000ff33"
-
-# Search the selected text on a website. Each site has `keys`, a key sequence (as in [keys]), and `url`, where `{}` is
-# replaced by the text. Override a site's `keys` or `url` alone, add a site, or turn a default off with `keys = ""`.
-[web_search]
-scholar = { keys = "ss", url = "https://scholar.google.com/scholar?q={}" }
-google = { keys = "sg", url = "https://www.google.com/search?q={}" }
-wikipedia = { keys = "sw", url = "https://en.wikipedia.org/w/index.php?search={}" }
-arxiv = { keys = "sa", url = "https://arxiv.org/search/?query={}&searchtype=all" }
+hint_key1 = { background = "#83a598", text = "#458588" }
+hint_key2 = { background = "#fabd2f", text = "#458588" }
+roles.page = { background = "#076678", text = "#ebdbb2" }
+roles.file = { background = "#076678", text = "#ebdbb2" }
+roles.search = { background = "#ebdbb2", text = "#242424" }
 
 [keys]
-cancel = ["<esc>", "<C-c>"]
-scroll_down = ["j", "<down>"]
-scroll_up = ["k", "<up>"]
-scroll_left = ["h", "<left>"]
-scroll_right = ["l", "<right>"]
-half_down = ["<C-d>"]
-half_up = ["<C-u>"]
-screen_down = ["<C-f>", "<space>"]
-screen_up = ["<C-b>", "<S-space>"]
-next_page = ["J", "<pagedown>"]
-prev_page = ["K", "<pageup>"]
-goto_first = ["gg", "<home>"]
-goto_last = ["G", "<end>"]
-edge_left = ["0", "^"]
-edge_right = ["$"]
-center = ["zz"]
-zoom_in = ["=", "+"]
-zoom_out = ["-"]
-fit_width = ["W"]
-fit_height = ["H"]
-search_forward = ["/"]
-search_backward = ["?"]
-search_next = ["n"]
-search_prev = ["N"]
-set_mark = ["m"]
-goto_mark = ["'", "`"]
-jump_back = ["<A-o>"]
-jump_forward = ["<A-i>"]
-command = [":"]
+alternate_file = ["<C-e>"]
 hint_select = ["f", "<A-w>"]
 hint_link = ["F", "<A-n>"]
-hint_form = ["i"]            # fill in a field of the form, or press its button
-yank = ["y"]
-portal = ["p"]
-smart_jump = ["gd", "<C-]>"]
-overview = ["go", "<A-c>"]
-goto_overview = ["<cr>"]
-overview_next = ["<C-A-pagedown>"]
-overview_prev = ["<C-A-pageup>"]
-goto_portal = ["gp"]
-delete_portal = ["dp"]
-edit_portal = ["ep"]
-toggle_portal_window = ["<f12>"]
-toggle_toc = ["<tab>"]
-toggle_statusbar = ["<C-s>"]
-toggle_hotbar = ["tt"]
-show_bookmarks = ["gb"]       # the named bookmarks
-show_annotations = ["ga"]     # your highlights, notes and other annotations
-tool_highlight = ["th"]
-tool_draw = ["td"]
-tool_erase = ["te"]
-tool_note = ["tn"]
-tool_fill = ["tf"]
-fill_text = ["tT"]
-fill_date = ["tD"]
-fill_check = ["tC"]
-fill_cross = ["tX"]
-fill_dot = ["tO"]
-fill_line = ["tL"]
-fill_sign = ["tS"]
-tool_width_down = ["["]
-tool_width_up = ["]"]
-delete_annotation = ["dh"]
 undo = ["<C-z>"]
-redo = ["<C-r>"]
-toggle_theme = ["T"]
-toggle_links = ["gl"]
-toggle_fullscreen = ["<A-f>"]
-reload = ["R"]
 quit = ["q", "zq", "<C-w>"]
-open = ["<C-t>"]         # the desktop's file chooser
-place_note = ["an"]
-place_text = ["aT"]
-place_date = ["aD"]
-place_check = ["aC"]
-place_cross = ["aX"]
-place_dot = ["aO"]
-place_line = ["aL"]
-place_sign = ["aS"]
-place_left = ["h"]
-place_right = ["l"]
-place_up = ["k"]
-place_down = ["j"]
-# Editing in the bars, the contents filter and the password field, and nowhere else: `<left>` still scrolls in the
-# document. A key that types a character can't be used here.
-edit_left = ["<left>"]
-edit_right = ["<right>"]
-edit_word_left = ["<C-left>", "<A-b>"]
-edit_word_right = ["<C-right>", "<A-f>"]
-edit_start = ["<home>", "<C-a>"]
-edit_end = ["<end>", "<C-e>"]
-edit_backspace = ["<bs>", "<S-bs>"]
-edit_delete = ["<del>"]
-edit_erase_word = ["<C-bs>", "<A-bs>"]
-edit_delete_word = ["<C-del>", "<A-d>"]
-edit_erase_blank = ["<C-w>"]          # back to the last space: all of a path at once
-edit_erase_to_start = ["<C-u>"]
-edit_erase_to_end = ["<C-k>"]
-edit_undo = ["<C-z>"]                 # clears the password field; does nothing in the other fields
+
+[keys.visual]
+line_start = ["H", "0"]
+line_end = ["L"]
+highlight = ["B"]
+
+[web_search]
+arxiv = { keys = "sa", url = "https://arxiv.org/search/?query={}&searchtype=all" }
