@@ -8,7 +8,7 @@ local large_files = ag("UserLargeFiles", { clear = true })
 au("TextYankPost",
     {
         group = ag("yank_highlight", { clear = true }),
-        callback = function() vim.highlight.on_yank({ higroup = "IncSearch", timeout = 450 }) end,
+        callback = function() vim.hl.hl_op({ higroup = "IncSearch", timeout = 450 }) end,
     }
 )
 

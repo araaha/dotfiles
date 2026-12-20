@@ -19,23 +19,24 @@ msgs.set_pos = function(tgt)
             })
     end
 end
-pcall(ui2.enable, {
+-- nvim 0.13 moved msg.cmd.height / msg.msg.timeout into 'messagesopt'.
+vim.opt.messagesopt:append({ "maxheight:50", "timeout:1000" })
+local ok_enable, err = pcall(ui2.enable, {
     enable = true,          -- Whether to enable or disable the UI.
     msg = {                 -- Options related to the message module.
         targets = 'msg',
-        cmd = {             -- Options related to messages in the cmdline window.
-            height = 0.5    -- Maximum height while expanded for messages beyond 'cmdheight'.
-        },
         dialog = {          -- Options related to dialog window.
             height = 0.5,   -- Maximum height.
         },
         msg = {             -- Options related to msg window.
             height = 0.5,   -- Maximum height.
-            timeout = 1000, -- Time a message is visible in the message window.
         },
         pager = {           -- Options related to message window.
             height = 1,     -- Maximum height.
         },
     },
 })
+if not ok_enable then
+    vim.notify("ui2.enable failed: " .. tostring(err), vim.log.levels.WARN)
+end
 require("ui.cmdline").setup()
