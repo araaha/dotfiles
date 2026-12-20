@@ -12,5 +12,6 @@
 --glob=!*.gnupg/
 --glob=!*pkg/
 --glob=!*ok/
+--glob=!*target/
 --smart-case
 --hidden
