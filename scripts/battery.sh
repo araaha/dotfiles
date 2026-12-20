@@ -3,7 +3,7 @@
 path="/org/freedesktop/UPower/devices/battery_BAT0"
 interface="org.freedesktop.UPower.Device"
 
-notified_low=0
+notified_low_at=-1
 notified_high_at=-1
 
 check_battery() {
@@ -25,15 +25,14 @@ check_battery() {
     [[ "$state_result" =~ $state_pattern ]] || return
     state=${BASH_REMATCH[1]}
 
-    # Low battery
+    # Low battery: notify again at every 1% drop below 20%.
     if (( level <= 20 && state != 1 )); then
-        if (( ! notified_low )); then
-            dunstify -u CRITICAL -t 1000 \
-                "${level}%"
-            notified_low=1
+        if (( notified_low_at == -1 || level < notified_low_at )); then
+            dunstify -u CRITICAL -t 0 "${level}%"
+            notified_low_at=$level
         fi
     else
-        notified_low=0
+        notified_low_at=-1
     fi
 
     # High battery while charging.
