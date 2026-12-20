@@ -412,17 +412,6 @@
         <command>warpr --screenshot</command>
       </action>
     </keybind>
-    <!-- Small scroll increments; hold the shortcut to repeat. -->
-    <keybind key="W-n">
-      <action name="Execute">
-        <command>wlrctl pointer scroll 20 0</command>
-      </action>
-    </keybind>
-    <keybind key="W-m">
-      <action name="Execute">
-        <command>wlrctl pointer scroll -20 0</command>
-      </action>
-    </keybind>
     <keybind key="C-A-l">
       <action name="GoToDesktop">
         <to>right</to>
