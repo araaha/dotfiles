@@ -15,3 +15,4 @@ wl-gammarelay-rs
 xdg-desktop-portal-termfilechooser-nosystemd-git
 xremap-wlroots-bin
 yavcpdf-bin
+warpr-bin

@@ -1,0 +1,31 @@
+[normal]
+acceleration = 8000                  # acceleration
+
+[scroll]
+speed = 800                          # scroll_speed
+max_speed = 2000                     # scroll_max_speed
+acceleration = 1000                  # scroll_acceleration
+deceleration = -18000                # scroll_deceleration
+
+[cursor]
+size = 20                            # cursor_size
+color = "#9cd365"                    # cursor_color
+
+[hints]
+alphabet = "werasdfcvjlk"            # hint_chars
+font = "MesloLGS NF"
+font_size = 18                       # hint_size
+key1 = { background = "#83a598", text = "#242424" }
+key2 = { background = "#fabd2f", text = "#242424" }
+
+[keys]
+exit = ["<C-c>"]     
+hint_exit = ["<C-c>"]
+grid_keys = ["k", "l", "h", "j"]
+buttons = ["<enter>", ",", "."]
+top = ["K"]          
+bottom = ["J"]       
+start = ["H"]        
+end = ["L"]          
+hint_activation = ["<A-x>"]
+activation = ["<A-c>"]
