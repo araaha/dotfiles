@@ -241,5 +241,5 @@ cancel = ["<C-c>"]
 # [A-Za-z_][A-Za-z0-9_-]*, are unique, and may not be built-in commands.
 [[run]]
 name = "nvim"
-keys = ["s", "h"]
+keys = ["sh"]
 command = 'nvim +$line "$file"'
