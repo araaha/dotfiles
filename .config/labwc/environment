@@ -4,3 +4,5 @@ XDG_CONFIG_HOME=$HOME/.config
 XDG_DATA_HOME=$HOME/.local/share
 XDG_CURRENT_DESKTOP=labwc
 XKB_DEFAULT_OPTIONS=caps:ctrl_modifier,compose:ralt
+GNUPGHOME=$HOME/.local/share/.gnupg
+PASSWORD_STORE_DIR=$HOME/.local/share/pass
