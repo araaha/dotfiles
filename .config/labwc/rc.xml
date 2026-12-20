@@ -167,6 +167,15 @@
     <region name="bottom-left-third" x="0%" y="50%" width="33%" height="50%"/>
     <region name="bottom-middle-third" x="33%" y="50%" width="33%" height="50%"/>
     <region name="bottom-right-third" x="66%" y="50%" width="34%" height="50%"/>
+    <region name="grid9-1" x="0%" y="0%" width="33%" height="33%"/>
+    <region name="grid9-2" x="33%" y="0%" width="33%" height="33%"/>
+    <region name="grid9-3" x="66%" y="0%" width="34%" height="33%"/>
+    <region name="grid9-4" x="0%" y="33%" width="33%" height="33%"/>
+    <region name="grid9-5" x="33%" y="33%" width="33%" height="33%"/>
+    <region name="grid9-6" x="66%" y="33%" width="34%" height="33%"/>
+    <region name="grid9-7" x="0%" y="66%" width="33%" height="34%"/>
+    <region name="grid9-8" x="33%" y="66%" width="33%" height="34%"/>
+    <region name="grid9-9" x="66%" y="66%" width="34%" height="34%"/>
   </regions>
   <keyboard>
     <repeatDelay>140</repeatDelay>
@@ -318,6 +327,34 @@
     </keybind>
     <keybind key="W-u">
       <action name="ToggleSnapToRegion" region="bottom-right-third"/>
+    </keybind>
+    <!-- 3x3 grid: W-A-{t,y,u / g,h,j / b,n,m} -->
+    <keybind key="W-A-t">
+      <action name="ToggleSnapToRegion" region="grid9-1"/>
+    </keybind>
+    <keybind key="W-A-y">
+      <action name="ToggleSnapToRegion" region="grid9-2"/>
+    </keybind>
+    <keybind key="W-A-u">
+      <action name="ToggleSnapToRegion" region="grid9-3"/>
+    </keybind>
+    <keybind key="W-A-g">
+      <action name="ToggleSnapToRegion" region="grid9-4"/>
+    </keybind>
+    <keybind key="W-A-h">
+      <action name="ToggleSnapToRegion" region="grid9-5"/>
+    </keybind>
+    <keybind key="W-A-j">
+      <action name="ToggleSnapToRegion" region="grid9-6"/>
+    </keybind>
+    <keybind key="W-A-b">
+      <action name="ToggleSnapToRegion" region="grid9-7"/>
+    </keybind>
+    <keybind key="W-A-n">
+      <action name="ToggleSnapToRegion" region="grid9-8"/>
+    </keybind>
+    <keybind key="W-A-m">
+      <action name="ToggleSnapToRegion" region="grid9-9"/>
     </keybind>
     <keybind key="W-b">
       <action name="Execute">
