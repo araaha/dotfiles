@@ -21,7 +21,6 @@ ffmpegthumbnailer
 firefox
 fzf
 gdu
-gnome-epub-thumbnailer
 gnome-keyring
 gopls
 grim
@@ -79,7 +78,6 @@ wl-clipboard
 wlr-randr
 wtype
 xdg-desktop-portal
-xdg-desktop-portal-gtk
 yazi
 yt-dlp
 zola
