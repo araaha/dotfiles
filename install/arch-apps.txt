@@ -75,6 +75,7 @@ upower
 uv
 vulkan-radeon
 waybar
+wireguard-tools
 wl-clipboard
 wlr-randr
 wtype

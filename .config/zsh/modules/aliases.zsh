@@ -29,3 +29,10 @@ bat() {
     [[ $1 == cache ]] && { command bat "$@"; return }
     command bat --paging=always --pager="glimpse --label ${(q)1}" "$@"
 }
+vpn() {
+    if ip link show oracle &>/dev/null; then
+        sudo wg-quick down oracle
+    else
+        sudo wg-quick up oracle
+    fi
+}
