@@ -30,34 +30,38 @@ export FZF_DEFAULT_OPTS="--prompt '' --no-scrollbar --border=bold --no-separator
 
 export FZF_DEFAULT_COMMAND="rg --no-config --glob='!.git' --glob='!*cargo/' --glob='!*bun/' --glob='!.cache/' --glob='!*logs/' --glob='!*state/' --glob='!*themes/' --glob='!*icons/' --glob='!*uv/' --glob='!*pki/' --glob='!*.gnupg/' --glob='!*pkg/' --files --smart-case --follow --hidden --color=auto --no-messages"
 
-cmd="yazi"
-termcmd="alacritty --class Filepicker --title Filepicker -o 'window.dimensions.columns=80' -o 'window.dimensions.lines=24' -e"
+lines=24
 
 if [ "$save" = "1" ]; then
     # save a file
-    cmd="sh -c"
-    termcmd="alacritty --class Filepicker --title Filepicker -o 'window.dimensions.columns=80' -o 'window.dimensions.lines=6' -e"
-    set -- "gum confirm $GUM_STYLE 'Save to ${path/$HOME/\~}' && printf '%s' \"$path\" > \"$out\""
+    lines=6
+    set -- sh -c "gum confirm $GUM_STYLE 'Save to ${path/$HOME/\~}' && printf '%s' \"$path\" > \"$out\""
 elif [ "$directory" = "1" ]; then
     # upload files from a directory
-    set -- --chooser-file="$out" --cwd-file="$out"".1" "$path"
+    set -- yazi --chooser-file="$out" --cwd-file="$out"".1" "$path"
 elif [ "$multiple" = "1" ]; then
     # upload multiple files
-    set -- --chooser-file="$out" "$path"
+    set -- yazi --chooser-file="$out" "$path"
 else
     # upload only 1 file
-    set -- --chooser-file="$out" "$path"
+    set -- yazi --chooser-file="$out" "$path"
 fi
 
-command="$termcmd $cmd"
-for arg in "$@"; do
-    # escape double quotes
-    escaped=$(printf "%s" "$arg" | sed 's/"/\\"/g')
-    # escape special
-    command="$command \"$escaped\""
-done
+# `alacritty msg create-window` returns immediately, but the portal reads $out as
+# soon as this script exits. The new window holds a fifo open for as long as it
+# lives, so reading the fifo blocks until the picker is done (or is closed).
+tmpdir=$(mktemp -d)
+trap 'rm -rf "$tmpdir"' EXIT
+mkfifo "$tmpdir/done"
 
-sh -c "$command"
+# The window is a child of the daemon, so it doesn't inherit this script's
+# environment: pass what yazi/fzf need explicitly.
+alacritty msg create-window --class Filepicker --title Filepicker \
+    -o 'window.dimensions.columns=80' -o "window.dimensions.lines=$lines" \
+    -e sh -c 'exec 9>"$1"; shift; "$@" 9>&-' sh "$tmpdir/done" \
+    env FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS" FZF_DEFAULT_COMMAND="$FZF_DEFAULT_COMMAND" "$@"
+
+cat "$tmpdir/done"
 
 if [ "$directory" = "1" ]; then
     if [ ! -s "$out" ] && [ -s "$out"".1" ]; then
