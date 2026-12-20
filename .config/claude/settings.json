@@ -8,7 +8,7 @@
       "Bash(pacman -Q*)"
     ]
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "Stop": [
       {
@@ -72,6 +72,7 @@
       "autoCompactWindow": 200000
     }
   },
+  "awaySummaryEnabled": false,
   "voice": {
     "enabled": true,
     "mode": "hold"
