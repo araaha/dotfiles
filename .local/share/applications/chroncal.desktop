@@ -1,0 +1,13 @@
+#!/usr/bin/env xdg-open
+[Desktop Entry]
+Type=Application
+Exec=alacritty msg create-window -o "window.startup_mode='Maximized'" --title Chroncal -e chroncal
+Icon=Calendar
+Terminal=false
+Categories=System;TerminalEmulator;
+
+Name=Chroncal
+GenericName=Terminal
+Comment=A fast, cross-platform, OpenGL terminal emulator
+StartupWMClass=Chroncal
+Actions=New;
