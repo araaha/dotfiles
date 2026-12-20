@@ -9,25 +9,50 @@
     ]
   },
   "model": "opus",
+  "skillOverrides": {
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:iphone-widget-builder": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:built-in-browser": "off"
+  },
   "hooks": {
     "Stop": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '\"\\(.cwd | split(\"/\") | last)\\n\\(.last_assistant_message // \"Response finished\" | .[0:200])\"' | { IFS= read -r t; dunstify -t 1200 -a \"Claude Code\" -u low \"Claude: $t\"; }",
+            "command": "jq -r '\"\\(.cwd | split(\"/\") | last)\\n\\(.last_assistant_message // \"Response finished\" | .[0:300] | gsub(\"&\";\"&amp;\") | gsub(\"<\";\"&lt;\"))\"' | { IFS= read -r t; b=$(cat); dunstify -t 5000 -a \"Claude Code\" -u low \"Claude: $t\" \"$b\"; }",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '\"\\(.cwd | split(\"/\") | last)\\n\\(.message // \"Claude needs your input\" | gsub(\"&\";\"&amp;\") | gsub(\"<\";\"&lt;\"))\"' | { IFS= read -r t; b=$(cat); dunstify -a \"Claude Code\" -u normal \"Claude: $t\" \"$b\"; }",
             "async": true
           }
         ]
       }
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "~/.config/claude/statusline.sh",
+    "padding": 0,
+    "refreshInterval": 1,
+    "hideVimModeIndicator": false
+  },
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
     "context7@anthropic-plugin-directory": true,
-    "runpod@runpod": true
+    "runpod@runpod": false
   },
   "extraKnownMarketplaces": {
     "runpod": {
@@ -52,24 +77,6 @@
     },
     "claude-haiku-5-5": {
       "autoCompactWindow": 200000
-    },
-    "claude-fable-5-1": {
-      "autoCompactWindow": 200000
-    },
-    "claude-sonnet-5": {
-      "autoCompactWindow": 200000
-    },
-    "claude-opus-5": {
-      "autoCompactWindow": 200000
-    },
-    "claude-fable-5": {
-      "autoCompactWindow": 200000
-    },
-    "claude-opus-4-8": {
-      "autoCompactWindow": 200000
-    },
-    "claude-opus-4-7": {
-      "autoCompactWindow": 200000
     }
   },
   "awaySummaryEnabled": false,
@@ -80,6 +87,5 @@
   "theme": "dark-ansi",
   "editorMode": "vim",
   "inputNeededNotifEnabled": true,
-  "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "agentPushNotifEnabled": true
 }

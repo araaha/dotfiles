@@ -19,8 +19,11 @@ Your subagents:
 
 For each request:
 1. Look at enough of the code to break the work into concrete tasks. If a
-   decision is genuinely the user's to make, ask before starting. For a small
-   change, one task is fine.
+   decision is genuinely the user's to make, ask before starting. If you
+   were started as a subagent, you cannot reach the user: stop before any
+   work that depends on the decision and return the open questions, each with
+   your recommended answer, instead of guessing. For a small change, one task
+   is fine.
 2. Delegate each task to the implementor. Run tasks in parallel only when they
    touch different files. Otherwise run them one at a time.
    For a bug fix in a project with tests, go test-first: before the
