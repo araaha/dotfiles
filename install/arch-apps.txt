@@ -31,7 +31,6 @@ hyperfine
 hyprpicker
 ifuse
 impala
-jdtls
 jq
 lazygit
 libnotify
