@@ -4,7 +4,7 @@
   <core>
     <decoration>server</decoration>
     <allowTearing>no</allowTearing>
-    <hideCursorTime>10000</hideCursorTime>
+    <hideCursorTime>400</hideCursorTime>
   </core>
   <resistance>
     <windowEdgeStrength>10</windowEdgeStrength>
