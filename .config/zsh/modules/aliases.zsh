@@ -29,6 +29,14 @@ bat() {
     [[ $1 == cache ]] && { command bat "$@"; return }
     command bat --paging=always --pager="glimpse --label ${(q)1}" "$@"
 }
+email() {
+    local id
+    id=$(himalaya --json envelope list -s 1 | jq -r '.envelopes[0].id') || return
+    himalaya --json message read "$id" \
+        | jq -r '[.parts[] | .body.Html? // empty] | first // empty' \
+        | cha -dT text/html \
+        | glimpse
+}
 vpn() {
     if ip link show oracle &>/dev/null; then
         sudo wg-quick down oracle
