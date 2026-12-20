@@ -37,7 +37,7 @@ lazygit
 libnotify
 light
 lua-language-server
-man-db
+mandoc
 mpv
 neovim
 noto-fonts
