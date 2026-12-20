@@ -4,6 +4,11 @@ font = "MesloLGS NF"
 max_zoom = 128.0
 border = 3.0
 caret = "block"
+page_gap = 0.0
+texture_budget_mb = 64
+image_dpi = 1200
+image_dir = "~/Screenshots"
+note_icon_size = 10.0
 
 [statusbar]
 visible = false
@@ -33,10 +38,11 @@ priority = 90
 
 [hints]
 alphabet = "jklhefgdiabcmnopqrstuvxyz"
-font_size = 20.0
+font_size = 18.0
 scale = false
-grid_size = 100.0
+grid_size = 65.0
 place_step = 12.0
+block_step = 6.0
 
 [themes.dark]
 background = "#242424"
@@ -48,6 +54,7 @@ roles.file   = { background = "#242424", text = "#83a598" }
 roles.search = { background = "#ebdbb2", text = "#242424" }
 roles.pending = { background = "#242424", text = "#ebdbb2" }
 roles.info = { background = "#242424", text = "#ebdbb2" }
+link ="#fb493422"
 
 [themes.light]
 background = "#ebdbb2"
@@ -68,6 +75,11 @@ quit = ["q", "zq", "<C-w>"]
 line_start = ["H", "0"]
 line_end = ["L"]
 highlight = ["B"]
+hint = ["<A-c>"]
+
+[keys.block]
+edge_left = ["H", "0"]
+edge_right = ["L"]
 
 [web_search]
 arxiv = { keys = "sa", url = "https://arxiv.org/search/?query={}&searchtype=all" }
