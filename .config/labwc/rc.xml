@@ -252,7 +252,7 @@
         </then>
         <none>
           <action name="Execute">
-            <command>alacritty msg create-window --class Dropdown --title Dropdown -o 'window.opacity=0.55' -e tmux</command>
+            <command>alacritty msg create-window -o 'window.opacity=0.55' --class Dropdown --title Dropdown -e tmux</command>
           </action>
         </none>
       </action>
