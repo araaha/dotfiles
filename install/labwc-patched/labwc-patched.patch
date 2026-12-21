@@ -1,3 +1,62 @@
+diff --git a/docs/labwc-config.5.scd b/docs/labwc-config.5.scd
+index cf142cf..da5b1a1 100644
+--- a/docs/labwc-config.5.scd
++++ b/docs/labwc-config.5.scd
+@@ -184,6 +184,14 @@ this is for compatibility with Openbox.
+ </core>
+ ```
+ 
++*<core><hideCursorTime>* [milliseconds]
++	Hide the cursor after this period without pointer activity. Default is 0
++	(disabled). Mouse motion, buttons, scrolling, tablet input and touchpad
++	gestures restore the cursor and reset the timer; keyboard input does not.
++	The cursor stays visible during button holds and interactive operations.
++	A negative value such as -1 hides the cursor permanently, regardless of
++	pointer activity. Changes take effect on reconfigure.
++
+ *<core><decoration>* [server|client]
+ 	Specify server or client side decorations for xdg-shell windows. Note
+ 	that it is not always possible to turn off client side decorations.
+diff --git a/include/config/rcxml.h b/include/config/rcxml.h
+index 320fbdd..62eae20 100644
+--- a/include/config/rcxml.h
++++ b/include/config/rcxml.h
+@@ -78,6 +78,7 @@ struct rcxml {
+ 	bool xdg_shell_server_side_deco;
+ 	bool hide_maximized_window_titlebar;
+ 	int gap;
++	int cursor_hide_timeout; /* ms; 0 disables hiding, -1 always hides */
+ 	enum adaptive_sync_mode adaptive_sync;
+ 	enum tearing_mode allow_tearing;
+ 	enum render_bit_depth target_render_depth;
+diff --git a/include/labwc.h b/include/labwc.h
+index 87a4219..9b18e08 100644
+--- a/include/labwc.h
++++ b/include/labwc.h
+@@ -35,6 +35,7 @@ struct seat {
+ 	 */
+ 	enum lab_cursors server_cursor;
+ 	bool cursor_visible;
++	struct wl_event_source *cursor_hide_timer;
+ 	struct wlr_cursor *cursor;
+ 	struct wlr_xcursor_manager *xcursor_manager;
+ 	struct accumulated_scroll {
+diff --git a/include/ueberzugpp-ipc.h b/include/ueberzugpp-ipc.h
+new file mode 100644
+index 0000000..c074c1e
+--- /dev/null
++++ b/include/ueberzugpp-ipc.h
+@@ -0,0 +1,10 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef LABWC_UEBERZUGPP_IPC_H
++#define LABWC_UEBERZUGPP_IPC_H
++#include <stdbool.h>
++struct view;
++void ueberzugpp_ipc_init(void);
++void ueberzugpp_ipc_finish(void);
++bool ueberzugpp_is_overlay(struct view *view);
++void ueberzugpp_overlay_map(struct view *view);
++#endif
 diff --git a/include/view.h b/include/view.h
 index 46943ab..911e8d6 100644
 --- a/include/view.h
@@ -11,6 +70,145 @@ index 46943ab..911e8d6 100644
  	uint64_t creation_id;
  	enum lab_ssd_mode ssd_mode;
  	enum ssd_preference ssd_preference;
+diff --git a/src/config/rcxml.c b/src/config/rcxml.c
+index b341e8e..f6e9fd6 100644
+--- a/src/config/rcxml.c
++++ b/src/config/rcxml.c
+@@ -1149,6 +1149,10 @@ entry(xmlNode *node, char *nodename, char *content)
+ 		} else {
+ 			rc.xdg_shell_server_side_deco = true;
+ 		}
++	} else if (!strcasecmp(nodename, "hideCursorTime.core")) {
++		int timeout = atoi(content);
++		/* Any negative value hides the cursor permanently. */
++		rc.cursor_hide_timeout = timeout < 0 ? -1 : timeout;
+ 	} else if (!strcmp(nodename, "gap.core")) {
+ 		rc.gap = atoi(content);
+ 	} else if (!strcasecmp(nodename, "adaptiveSync.core")) {
+@@ -1592,6 +1596,7 @@ rcxml_init(void)
+ 	rc.window_switcher.order = WINDOW_SWITCHER_ORDER_FOCUS;
+ 
+ 	rc.resize_indicator = LAB_RESIZE_INDICATOR_NEVER;
++	rc.cursor_hide_timeout = 0;
+ 	rc.resize_draw_contents = true;
+ 	rc.resize_corner_range = -1;
+ 	rc.resize_minimum_area = 8;
+diff --git a/src/config/session.c b/src/config/session.c
+index b2eda31..cc7e834 100644
+--- a/src/config/session.c
++++ b/src/config/session.c
+@@ -27,6 +27,7 @@
+ #endif
+ 
+ static const char * const env_vars[] = {
++	"SWAYSOCK",
+ 	"WAYLAND_DISPLAY",
+ 	"XDG_CURRENT_DESKTOP",
+ 	"XCURSOR_SIZE",
+diff --git a/src/cycle/osd-classic.c b/src/cycle/osd-classic.c
+index 7e5abfb..63ba731 100644
+--- a/src/cycle/osd-classic.c
++++ b/src/cycle/osd-classic.c
+@@ -84,7 +84,8 @@ cycle_osd_classic_init(struct cycle_osd_output *osd_output)
+ 	struct window_switcher_classic_theme *switcher_theme =
+ 		&theme->osd_window_switcher_classic;
+ 	int padding = theme->osd_border_width + switcher_theme->padding;
+-	bool show_workspace = wl_list_length(&rc.workspace_config.workspaces) > 1;
++	/* Start the application list immediately, without a workspace header row. */
++	bool show_workspace = false;
+ 	const char *workspace_name = server.workspaces.current->name;
+ 	int nr_views = wl_list_length(&server.cycle.views);
+ 
+diff --git a/src/input/cursor.c b/src/input/cursor.c
+index e8ac7d9..77f3628 100644
+--- a/src/input/cursor.c
++++ b/src/input/cursor.c
+@@ -394,9 +394,38 @@ cursor_set(struct seat *seat, enum lab_cursors cursor)
+ 	seat->server_cursor = cursor;
+ }
+ 
++static int
++cursor_hide_timeout(void *data)
++{
++	struct seat *seat = data;
++	if (rc.cursor_hide_timeout <= 0) {
++		return 0;
++	}
++	/* Keep the cursor visible while holding a button or moving/resizing. */
++	if (seat->wlr_seat->pointer_state.button_count
++			|| server.input_mode != LAB_INPUT_STATE_PASSTHROUGH
++			|| seat->drag.active) {
++		wl_event_source_timer_update(seat->cursor_hide_timer,
++			rc.cursor_hide_timeout);
++		return 0;
++	}
++	cursor_set_visible(seat, false);
++	wlr_log(WLR_DEBUG, "Cursor hidden after pointer inactivity");
++	return 0;
++}
++
+ void
+ cursor_set_visible(struct seat *seat, bool visible)
+ {
++	/* A negative timeout keeps the cursor hidden regardless of activity. */
++	if (rc.cursor_hide_timeout < 0) {
++		visible = false;
++	}
++	/* Pointer, gesture and tablet activity reset this; keyboard input does not. */
++	if (seat->cursor_hide_timer) {
++		wl_event_source_timer_update(seat->cursor_hide_timer,
++			visible ? rc.cursor_hide_timeout : 0);
++	}
+ 	if (seat->cursor_visible == visible) {
+ 		return;
+ 	}
+@@ -1609,13 +1638,22 @@ void
+ cursor_reload(struct seat *seat)
+ {
+ 	cursor_load(seat);
++	cursor_set_visible(seat, true);
+ 	cursor_update_image(seat);
+ }
+ 
+ void
+ cursor_init(struct seat *seat)
+ {
++	struct wl_event_loop *loop = wl_display_get_event_loop(server.wl_display);
++	seat->cursor_hide_timer = wl_event_loop_add_timer(loop,
++		cursor_hide_timeout, seat);
++	if (!seat->cursor_hide_timer) {
++		wlr_log(WLR_ERROR, "unable to create cursor hide timer");
++		exit(EXIT_FAILURE);
++	}
+ 	cursor_load(seat);
++	cursor_set_visible(seat, true);
+ 
+ 	/* Set the initial cursor image so the cursor is visible right away */
+ 	cursor_set(seat, LAB_CURSOR_DEFAULT);
+@@ -1649,6 +1687,8 @@ cursor_init(struct seat *seat)
+ 
+ void cursor_finish(struct seat *seat)
+ {
++	wl_event_source_remove(seat->cursor_hide_timer);
++	seat->cursor_hide_timer = NULL;
+ 	wl_list_remove(&seat->on_cursor.motion.link);
+ 	wl_list_remove(&seat->on_cursor.motion_absolute.link);
+ 	wl_list_remove(&seat->on_cursor.button.link);
+diff --git a/src/input/tablet.c b/src/input/tablet.c
+index 139b456..7141286 100644
+--- a/src/input/tablet.c
++++ b/src/input/tablet.c
+@@ -58,6 +58,10 @@ handle_set_cursor(struct wl_listener *listener, void *data)
+ 		return;
+ 	}
+ 
++	if (!seat->cursor_visible) {
++		return;
++	}
++
+ 	wlr_cursor_set_surface(seat->cursor, ev->surface,
+ 		ev->hotspot_x, ev->hotspot_y);
+ }
 diff --git a/src/main.c b/src/main.c
 index 081bd62..16f7b00 100644
 --- a/src/main.c
@@ -51,78 +249,12 @@ index 05163cf..331c992 100644
    'view.c',
    'view-impl-common.c',
    'window-rules.c',
-diff --git a/src/view-impl-common.c b/src/view-impl-common.c
-index 092ca55..fa96fdd 100644
---- a/src/view-impl-common.c
-+++ b/src/view-impl-common.c
-@@ -4,6 +4,7 @@
- #include "foreign-toplevel/foreign.h"
- #include "labwc.h"
- #include "view.h"
-+#include "ueberzugpp-ipc.h"
- #include "window-rules.h"
- 
- void
-@@ -12,13 +13,14 @@ view_impl_map(struct view *view)
- 	view_update_visibility(view);
- 
- 	/* Leave minimized, if minimized before map */
--	if (!view->minimized) {
-+	if (!view->minimized && !ueberzugpp_is_overlay(view)) {
- 		desktop_focus_view(view, /* raise */ true);
- 	}
- 
- 	if (!view->been_mapped) {
- 		window_rules_apply(view, LAB_WINDOW_RULE_EVENT_ON_FIRST_MAP);
- 	}
-+	ueberzugpp_overlay_map(view);
- 
- 	/*
- 	 * Create foreign-toplevel handle, respecting skipTaskbar rules.
-diff --git a/src/view.c b/src/view.c
-index 21005f2..fb98e3e 100644
---- a/src/view.c
-+++ b/src/view.c
-@@ -30,6 +30,7 @@
- #include "snap.h"
- #include "ssd.h"
- #include "theme.h"
-+#include "ueberzugpp-ipc.h"
- #include "window-rules.h"
- #include "wlr/util/log.h"
- #include "workspaces.h"
-@@ -358,6 +359,9 @@ enum view_wants_focus
- view_wants_focus(struct view *view)
- {
- 	assert(view);
-+	if (ueberzugpp_is_overlay(view)) {
-+		return VIEW_WANTS_FOCUS_NEVER;
-+	}
- 	if (view->impl->wants_focus) {
- 		return view->impl->wants_focus(view);
- 	}
-diff --git a/include/ueberzugpp-ipc.h b/include/ueberzugpp-ipc.h
-new file mode 100644
-index 0000000..c074c1e
---- /dev/null
-+++ b/include/ueberzugpp-ipc.h
-@@ -0,0 +1,10 @@
-+/* SPDX-License-Identifier: GPL-2.0-only */
-+#ifndef LABWC_UEBERZUGPP_IPC_H
-+#define LABWC_UEBERZUGPP_IPC_H
-+#include <stdbool.h>
-+struct view;
-+void ueberzugpp_ipc_init(void);
-+void ueberzugpp_ipc_finish(void);
-+bool ueberzugpp_is_overlay(struct view *view);
-+void ueberzugpp_overlay_map(struct view *view);
-+#endif
 diff --git a/src/ueberzugpp-ipc.c b/src/ueberzugpp-ipc.c
 new file mode 100644
-index 0000000..11c1d1e
+index 0000000..6e4c8fc
 --- /dev/null
 +++ b/src/ueberzugpp-ipc.c
-@@ -0,0 +1,523 @@
+@@ -0,0 +1,567 @@
 +// SPDX-License-Identifier: GPL-2.0-only
 +/* Restricted, default-on Sway IPC adapter for unmodified ueberzugpp.
 + * Not a general-purpose implementation of Sway IPC. Linux only.
@@ -168,6 +300,8 @@ index 0000000..11c1d1e
 +	uint64_t terminal;
 +	int dx, dy;
 +	bool positioned;
++	/* A surface with this app_id has mapped at least once. */
++	bool mapped;
 +};
 +static struct wl_list clients, overlays;
 +static struct wl_event_source *listener, *timer;
@@ -197,10 +331,27 @@ index 0000000..11c1d1e
 +	return NULL;
 +}
 +
++static bool valid_app_id(const char *id);
++
++/* A preview surface from a connected client whose registration was refused.
++ * Keep it hidden and unfocusable instead of mapping it as a normal window,
++ * which would steal focus and break the focus-based terminal fallback. */
++static bool
++is_stray(struct view *view)
++{
++	if (!enabled || !view->impl->get_pid || !valid_app_id(view->app_id)) return false;
++	pid_t pid = view->impl->get_pid(view);
++	struct ipc_client *client;
++	wl_list_for_each(client, &clients, link) {
++		if (client->pid == pid) return !find_overlay(view);
++	}
++	return false;
++}
++
 +bool
 +ueberzugpp_is_overlay(struct view *view)
 +{
-+	return view->ueberzugpp_overlay || find_overlay(view) != NULL;
++	return view->ueberzugpp_overlay || find_overlay(view) != NULL || is_stray(view);
 +}
 +
 +static bool
@@ -258,9 +409,16 @@ index 0000000..11c1d1e
 +{
 +	struct image_overlay *overlay = find_overlay(view);
 +	if (overlay) {
++		overlay->mapped = true;
 +		view->ueberzugpp_overlay = true;
 +		view_set_decorations(view, LAB_SSD_MODE_NONE, true);
 +		update_overlay(view, overlay);
++		wl_event_source_timer_update(timer, 16);
++	} else if (is_stray(view)) {
++		wlr_log(WLR_ERROR, "Hiding unregistered ueberzugpp surface %s", view->app_id);
++		view->ueberzugpp_overlay = true;
++		view_set_decorations(view, LAB_SSD_MODE_NONE, true);
++		wlr_scene_node_set_enabled(&view->scene_tree->node, false);
 +		wl_event_source_timer_update(timer, 16);
 +	}
 +}
@@ -271,10 +429,15 @@ index 0000000..11c1d1e
 +	bool active = false;
 +	struct view *view;
 +	wl_list_for_each(view, &server.views, link) {
++		if (!view->mapped) continue;
 +		struct image_overlay *overlay = find_overlay(view);
-+		if (overlay && view->mapped) {
++		if (overlay) {
 +			active = true;
 +			update_overlay(view, overlay);
++		} else if (is_stray(view)) {
++			/* Undo any re-enable, e.g. unminimize via a taskbar. */
++			active = true;
++			wlr_scene_node_set_enabled(&view->scene_tree->node, false);
 +		}
 +	}
 +	/* No periodic wakeups when there are no mapped image surfaces. */
@@ -413,20 +576,33 @@ index 0000000..11c1d1e
 +	if (!registration || !find_view(client->terminal)) return false;
 +	if (wl_list_length(&overlays) >= 128) {
 +		/* Retain hidden previews for tmux hide/show, but bound history.
-+		 * Reclaim an old registration whose surface has been destroyed. */
++		 * Reclaim the oldest registration that has no surface. Previews
++		 * replaced before their first move are never positioned, so
++		 * positioning cannot be the criterion or they fill the table
++		 * and every later preview is refused. Spare only a client's
++		 * newest registration while it has not mapped yet: ueberzugpp
++		 * registers before it creates the surface. */
 +		struct image_overlay *candidate;
 +		wl_list_for_each_reverse(candidate, &overlays, link) {
-+			if (!candidate->positioned) continue;
 +			bool exists = false;
 +			struct view *view;
 +			wl_list_for_each(view, &server.views, link) {
 +				if (find_overlay(view) == candidate) { exists = true; break; }
 +			}
-+			if (!exists) {
-+				wl_list_remove(&candidate->link);
-+				free(candidate);
-+				break;
++			if (exists) continue;
++			if (!candidate->mapped) {
++				/* overlays is newest-first: is anything newer from this client? */
++				bool newest = true;
++				struct image_overlay *other;
++				wl_list_for_each(other, &overlays, link) {
++					if (other == candidate) break;
++					if (other->client == candidate->client) { newest = false; break; }
++				}
++				if (newest) continue;
 +			}
++			wl_list_remove(&candidate->link);
++			free(candidate);
++			break;
 +		}
 +		if (wl_list_length(&overlays) >= 128) return false;
 +	}
@@ -646,14 +822,89 @@ index 0000000..11c1d1e
 +	if (exported && !strcmp(exported, socket_path)) unsetenv("SWAYSOCK");
 +	enabled = false;
 +}
-diff --git a/src/config/session.c b/src/config/session.c
---- a/src/config/session.c
-+++ b/src/config/session.c
-@@ -25,6 +25,7 @@
- #endif
+diff --git a/src/view-impl-common.c b/src/view-impl-common.c
+index 092ca55..fa96fdd 100644
+--- a/src/view-impl-common.c
++++ b/src/view-impl-common.c
+@@ -4,6 +4,7 @@
+ #include "foreign-toplevel/foreign.h"
+ #include "labwc.h"
+ #include "view.h"
++#include "ueberzugpp-ipc.h"
+ #include "window-rules.h"
  
- static const char * const env_vars[] = {
-+	"SWAYSOCK",
- 	"WAYLAND_DISPLAY",
- 	"XDG_CURRENT_DESKTOP",
- 	"XCURSOR_SIZE",
+ void
+@@ -12,13 +13,14 @@ view_impl_map(struct view *view)
+ 	view_update_visibility(view);
+ 
+ 	/* Leave minimized, if minimized before map */
+-	if (!view->minimized) {
++	if (!view->minimized && !ueberzugpp_is_overlay(view)) {
+ 		desktop_focus_view(view, /* raise */ true);
+ 	}
+ 
+ 	if (!view->been_mapped) {
+ 		window_rules_apply(view, LAB_WINDOW_RULE_EVENT_ON_FIRST_MAP);
+ 	}
++	ueberzugpp_overlay_map(view);
+ 
+ 	/*
+ 	 * Create foreign-toplevel handle, respecting skipTaskbar rules.
+diff --git a/src/view.c b/src/view.c
+index 21005f2..fb98e3e 100644
+--- a/src/view.c
++++ b/src/view.c
+@@ -30,6 +30,7 @@
+ #include "snap.h"
+ #include "ssd.h"
+ #include "theme.h"
++#include "ueberzugpp-ipc.h"
+ #include "window-rules.h"
+ #include "wlr/util/log.h"
+ #include "workspaces.h"
+@@ -358,6 +359,9 @@ enum view_wants_focus
+ view_wants_focus(struct view *view)
+ {
+ 	assert(view);
++	if (ueberzugpp_is_overlay(view)) {
++		return VIEW_WANTS_FOCUS_NEVER;
++	}
+ 	if (view->impl->wants_focus) {
+ 		return view->impl->wants_focus(view);
+ 	}
+diff --git a/src/workspaces.c b/src/workspaces.c
+index f58709f..818e817 100644
+--- a/src/workspaces.c
++++ b/src/workspaces.c
+@@ -72,12 +72,17 @@ _osd_update(void)
+ 	uint16_t rect_width = theme->osd_workspace_switcher_boxes_width;
+ 	bool hide_boxes = theme->osd_workspace_switcher_boxes_width == 0 ||
+ 		theme->osd_workspace_switcher_boxes_height == 0;
++	if (!hide_boxes) {
++		/* Keep only a small inset so the OSD border does not overlap boxes. */
++		margin = MAX(theme->osd_border_width, 2);
++	}
+ 
+ 	/* Dimensions */
+ 	size_t workspace_count = wl_list_length(&server.workspaces.all);
+ 	uint16_t marker_width = workspace_count * (rect_width + padding) - padding;
+-	uint16_t width = margin * 2 + (marker_width < 200 ? 200 : marker_width);
+-	uint16_t height = margin * (hide_boxes ? 2 : 3) + rect_height + font_height(&rc.font_osd);
++	uint16_t width = margin * 2 + (hide_boxes ? 200 : marker_width);
++	uint16_t height = margin * 2 + (hide_boxes
++		? font_height(&rc.font_osd) : rect_height);
+ 
+ 	cairo_t *cairo;
+ 	cairo_surface_t *surface;
+@@ -155,7 +160,10 @@ _osd_update(void)
+ 		pango_layout_set_width(layout, req_width * PANGO_SCALE);
+ 		pango_font_description_free(desc);
+ 		pango_layout_set_text(layout, server.workspaces.current->name, -1);
+-		pango_cairo_show_layout(cairo, layout);
++		/* Box-only popup; preserve the text-only fallback when boxes are disabled. */
++		if (hide_boxes) {
++			pango_cairo_show_layout(cairo, layout);
++		}
+ 
+ 		g_object_unref(layout);
+ 		surface = cairo_get_target(cairo);
