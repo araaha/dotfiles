@@ -33,28 +33,51 @@ Quality over quantity.
 
 ## 1. Gather
 
-Check today's date first and put it in every query. Run all searches **in
-parallel in one turn**. Use WebSearch with mode `extended` for news: `standard`
-tends to return stale results for news queries. Use `standard` only for quick
-follow-up lookups.
+Check today's date first.
 
-For each section, search for the day's news and also for a **daily digest or
-live page**. Digests are dated and curated, so they beat raw searches:
+**a. Feeds first.** Run both fetch scripts in one turn (stdlib Python, about
+1s each). They pull dated headlines with primary links from feeds that don't
+block automated readers:
 
-- Ukraine–Russia: Reuters, AP, BBC and Guardian live pages; the ISW
-  (Institute for the Study of War) daily assessment; Kyiv Independent;
-  Meduza for the Russian side.
-- Middle East: Reuters, AP, Al Jazeera, Times of Israel, and Al-Monitor.
-- Rest of world: Reuters World, AP, BBC World, the Financial Times, and
-  Foreign Policy's morning brief.
-- AI: lab blogs (Anthropic, OpenAI, Google DeepMind, Meta, Mistral, Qwen),
-  daily AI digests (aiweekly.co, The Neuron), Hacker News, Hugging Face,
-  arXiv, The Verge, TechCrunch, Ars Technica, and Simon Willison's blog.
+```sh
+python3 -I ~/.config/claude/skills/my-news/fetch.py --hours 48
+python3 -I ~/.config/claude/skills/ai-news/fetch.py --hours 48
+```
+
+Pass a larger `--hours` for a wider window (the cutoff is rounded down to
+midnight UTC). Skip the AI script when the argument narrows to one non-AI
+topic, and skip the world script for `ai`.
+
+- **World script** (`my-news/fetch.py`): Kyiv Independent, Meduza, BBC
+  (World, Europe, Middle East), Al Jazeera, Al-Monitor, NPR, DW, France 24,
+  SCMP, UN News and Foreign Policy. Headlines are sorted by keyword into
+  Ukraine–Russia, Middle East and Rest of the world (sports dropped), with
+  sources that had nothing new and any that failed listed at the end. The
+  Rest of the world bucket also catches domestic and soft news: keep only
+  the major geopolitical events described at the top of this skill.
+- **AI script** (`ai-news/fetch.py`): frontier-lab feeds (OpenAI, Anthropic,
+  Google/DeepMind, DeepSeek), new Hugging Face models, AI outlets, and AI
+  stories from the HN front page. See the ai-news skill for details.
+
+Headlines alone are often too thin. Use them to find the stories, then confirm
+with the linked article or web search before summarizing anything beyond the
+headline.
+
+**b. Web search fills the gaps.** In one parallel turn, run WebSearch (mode
+`extended` for news; `standard` tends to return stale results) for:
+
+- Sources that refuse automated readers and so aren't in the feeds:
+  Reuters, AP, the ISW (Institute for the Study of War) daily assessment,
+  Times of Israel, and Guardian live pages. Search for them; don't try to get
+  around their blocks.
+- Any section the feeds left thin, and the biggest stories, to get detail
+  and other sides' claims (e.g. Russian MoD, IDF, Hamas, Iran).
+- AI funding, policy and regulation, which the AI feeds cover lightly.
 
 Fetch a page with the web-fetch agent (in one call, with several URLs) when a
-headline needs confirming or a snippet is too vague to summarize honestly. A
-digest page that fetches cleanly is often the best single source. If a site
-refuses the fetch, move on to another source and don't retry it.
+headline needs confirming or a snippet is too vague to summarize honestly. If
+a site refuses the fetch, move on to another source and don't retry it.
+Aggregator and digest sites are leads, not sources.
 
 ## 2. Filter
 
