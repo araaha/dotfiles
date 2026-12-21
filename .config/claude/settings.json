@@ -22,7 +22,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '\"\\(.cwd | split(\"/\") | last)\\n\\(.last_assistant_message // \"Response finished\" | .[0:300] | gsub(\"&\";\"&amp;\") | gsub(\"<\";\"&lt;\"))\"' | { IFS= read -r t; b=$(cat); dunstify -t 5000 -a \"Claude Code\" -u low \"Claude: $t\" \"$b\"; }",
+            "command": "jq -r '.cwd | split(\"/\") | last | gsub(\"&\";\"&amp;\") | gsub(\"<\";\"&lt;\")' | { IFS= read -r t; dunstify -t 5000 -a \"Claude Code\" -u low \"Claude: $t\"; }",
             "async": true
           }
         ]
