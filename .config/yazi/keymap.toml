@@ -145,6 +145,7 @@ keymap = [
 	{ on = [ "g", "p" ],       run = "cd ~/dotfiles-private",     desc = "Go to private dotfiles" },
 	{ on = [ "g", "D" ],       run = "cd ~/Downloads",   desc = "Go to ~/Downloads" },
 	{ on = [ "g", "n" ],       run = "cd ~/.config/nvim",   desc = "Go to nvim config" },
+	{ on = [ "g", "y" ],       run = "cd ~/Documents/yavcpdf",   desc = "Go to Documents" },
 	{ on = [ "g", "l", "s" ],       run = "cd ~/.local/share",   desc = "Go to ~/.local/share" },
 	{ on = [ "g", "l", "b" ],       run = "cd ~/.local/bin",   desc = "Go to ~/.local/bin" },
 	{ on = [ "g", "b" ],       run = "cd ~/Books",   desc = "Go to books" },
