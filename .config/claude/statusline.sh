@@ -43,7 +43,7 @@ if command -v uairctl >/dev/null; then
 fi
 m=$model; [ -n "$effort" ] && m="$model/$effort"
 [ -n "$m" ]     && block "$cmdline" "$dark" "$m"
-[ -n "$pct" ]   && pctblock "$replace" "$pct" "${pct%.*}% ctx"
+[ -n "$pct" ]   && pctblock "$replace" "$pct" "${pct%.*}% context"
 [ -n "$five" ]  && pctblock "$accent" "$five" "5h ${five%.*}%"
 [ -n "$seven" ] && pctblock "$terminal" "$seven" "7d ${seven%.*}%"
 right=$line right_width=$width
