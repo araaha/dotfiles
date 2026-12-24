@@ -42,7 +42,8 @@ font_size = 18.0
 scale = false
 grid_size = 65.0
 place_step = 12.0
-block_step = 6.0
+block_speed = 450
+block_slow_speed = 50
 
 [themes.dark]
 background = "#242424"
@@ -79,6 +80,7 @@ hint = ["<A-c>"]
 
 [keys.block]
 edge_left = ["H", "0"]
+save_image = ["d"]
 edge_right = ["L"]
 
 [web_search]
