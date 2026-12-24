@@ -5,8 +5,8 @@ BOOTSTRAP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=install/install-ui.sh
 source "$BOOTSTRAP_DIR/install/install-ui.sh"
 
-# Install a minimal Artix dinit system from the live ISO and boot its kernel
-# directly through UEFI. This script erases the selected disk.
+# Install a minimal Artix dinit system from the live ISO and boot it directly
+# through UEFI as a unified kernel image (UKI). This script erases the selected disk.
 
 readonly USERNAME=araaha
 readonly TIMEZONE=Canada/Eastern
@@ -24,26 +24,35 @@ readonly -a KERNEL_PARAMETERS=(
 )
 readonly -a PREREQUISITE_PACKAGES=(
     artools-base
+    cryptsetup
     dosfstools
     e2fsprogs
     efibootmgr
     git
     gptfdisk
+    lvm2
     parted
 )
+# Names used when encryption is selected: one LUKS container holding an LVM
+# volume group, so a single passphrase unlocks both root and /home.
+readonly CRYPT_NAME=cryptlvm
+readonly VOLUME_GROUP=artix
+# Path of the unified kernel image inside the EFI System Partition.
+readonly UKI_PATH=EFI/Linux/artix-linux.efi
 
 DISK=${1:-}
 HOSTNAME=${2:-}
 BOOT_SIZE=256M
 ROOT_SIZE=50G
+ENCRYPT=no
 NETWORK_MODE=wifi
 NETWORK_SERVICE=iwd
 FIRMWARE_PACKAGES=()
 ESP=""
 ROOT=""
 HOME_PARTITION=""
+LUKS_PARTITION=""
 MICROCODE_PACKAGE=""
-MICROCODE_IMAGE=""
 MOUNTED=false
 
 print_readonly_variables() {
@@ -108,6 +117,11 @@ cleanup() {
         rm -f "$TARGET/etc/sudoers.d/bootstrap"
         umount -R "$TARGET" 2>/dev/null || true
     fi
+    # Only set once this script has started creating the container.
+    if [[ -n "$LUKS_PARTITION" && -b "/dev/mapper/$CRYPT_NAME" ]]; then
+        vgchange -an "$VOLUME_GROUP" >/dev/null 2>&1 || true
+        cryptsetup close "$CRYPT_NAME" || true
+    fi
 }
 
 check_prerequisites() {
@@ -119,17 +133,16 @@ check_prerequisites() {
     fi
     mountpoint -q "$TARGET" && die "$TARGET is already mounted."
 
-    require_command artix-chroot basestrap blkid efibootmgr fstabgen git \
-        lsblk mkfs.ext4 mkfs.fat mount mountpoint partprobe sgdisk udevadm umount
+    require_command artix-chroot basestrap blkid cryptsetup efibootmgr fstabgen git \
+        lsblk lvcreate mkfs.ext4 mkfs.fat mount mountpoint partprobe pvcreate sgdisk \
+        udevadm umount vgchange vgcreate vgs
 
     case "$(awk -F ': ' '/vendor_id/ { print $2; exit }' /proc/cpuinfo)" in
         AuthenticAMD)
             MICROCODE_PACKAGE=amd-ucode
-            MICROCODE_IMAGE=amd-ucode.img
             ;;
         GenuineIntel)
             MICROCODE_PACKAGE=intel-ucode
-            MICROCODE_IMAGE=intel-ucode.img
             ;;
         *) die "Only AMD and Intel x86_64 CPUs are supported." ;;
     esac
@@ -158,6 +171,18 @@ prompt_partition_sizes() {
     BOOT_SIZE=$(normalize_partition_size "$input")
     input=$(ui_input 'Root partition size' "$ROOT_SIZE") || die "Partition selection cancelled."
     ROOT_SIZE=$(normalize_partition_size "$input")
+}
+
+prompt_encryption() {
+    ENCRYPT=$(ui_choose 'Encrypt root and /home with LUKS' no yes) || \
+        die "Encryption selection cancelled."
+    [[ "$ENCRYPT" == yes ]] || return 0
+
+    # Check for name clashes now, while the disk is still untouched.
+    [[ ! -e "/dev/mapper/$CRYPT_NAME" ]] || die "/dev/mapper/$CRYPT_NAME is already in use."
+    if vgs "$VOLUME_GROUP" >/dev/null 2>&1; then
+        die "An LVM volume group named '$VOLUME_GROUP' already exists."
+    fi
 }
 
 prompt_network_mode() {
@@ -201,8 +226,14 @@ confirm_disk_erasure() {
     echo
     echo "This will permanently erase $DISK and create:"
     echo "  partition 1: $BOOT_SIZE FAT32 EFI System Partition mounted at /boot"
-    echo "  partition 2: $ROOT_SIZE ext4 root filesystem"
-    echo "  partition 3: remaining space as an ext4 /home filesystem"
+    if [[ "$ENCRYPT" == yes ]]; then
+        echo "  partition 2: remaining space as a LUKS2 encrypted container with:"
+        echo "    $ROOT_SIZE ext4 root filesystem"
+        echo "    remaining space as an ext4 /home filesystem"
+    else
+        echo "  partition 2: $ROOT_SIZE ext4 root filesystem"
+        echo "  partition 3: remaining space as an ext4 /home filesystem"
+    fi
     echo "  network: $NETWORK_MODE"
     echo "  firmware: ${FIRMWARE_PACKAGES[*]}"
     confirmation=$(ui_input "Type 'ERASE $DISK' to continue") || die "Disk erasure cancelled."
@@ -213,19 +244,53 @@ partition_path() {
     lsblk -lnpo NAME,PARTN "$DISK" | awk -v number="$1" '$2 == number { print $1; exit }'
 }
 
+create_encrypted_volumes() {
+    local attempt
+    echo "Choose the disk encryption passphrase. It cannot be recovered if lost."
+    for attempt in 1 2 3; do
+        cryptsetup luksFormat --batch-mode --verify-passphrase --type luks2 \
+            --sector-size 4096 "$LUKS_PARTITION" && break
+        (( attempt < 3 )) || die "Could not create the encrypted container."
+    done
+    echo "Enter the passphrase again to unlock the new container."
+    # Store the TRIM setting in the LUKS2 header so it also applies at every boot.
+    # This reveals which blocks are unused, but not their contents.
+    cryptsetup open --allow-discards --persistent "$LUKS_PARTITION" "$CRYPT_NAME"
+
+    pvcreate "/dev/mapper/$CRYPT_NAME"
+    vgcreate "$VOLUME_GROUP" "/dev/mapper/$CRYPT_NAME"
+    lvcreate --yes --size "$ROOT_SIZE" --name root "$VOLUME_GROUP"
+    lvcreate --yes --extents 100%FREE --name home "$VOLUME_GROUP"
+    udevadm settle
+    ROOT="/dev/mapper/$VOLUME_GROUP-root"
+    HOME_PARTITION="/dev/mapper/$VOLUME_GROUP-home"
+}
+
 partition_disk() {
+    local -a layout=(--new=1:0:+"$BOOT_SIZE" --typecode=1:ef00 --change-name=1:EFI)
+    if [[ "$ENCRYPT" == yes ]]; then
+        layout+=(--new=2:0:0 --typecode=2:8309 --change-name=2:ArtixLUKS)
+    else
+        layout+=(
+            --new=2:0:+"$ROOT_SIZE" --typecode=2:8300 --change-name=2:Artix
+            --new=3:0:0 --typecode=3:8300 --change-name=3:Home
+        )
+    fi
+
     sgdisk --zap-all "$DISK"
-    sgdisk \
-        --new=1:0:+"$BOOT_SIZE" --typecode=1:ef00 --change-name=1:EFI \
-        --new=2:0:+"$ROOT_SIZE" --typecode=2:8300 --change-name=2:Artix \
-        --new=3:0:0 --typecode=3:8300 --change-name=3:Home \
-        "$DISK"
+    sgdisk "${layout[@]}" "$DISK"
     partprobe "$DISK"
     udevadm settle
 
     ESP=$(partition_path 1)
-    ROOT=$(partition_path 2)
-    HOME_PARTITION=$(partition_path 3)
+    if [[ "$ENCRYPT" == yes ]]; then
+        LUKS_PARTITION=$(partition_path 2)
+        [[ -b "$ESP" && -b "$LUKS_PARTITION" ]] || die "Could not locate the new partitions."
+        create_encrypted_volumes
+    else
+        ROOT=$(partition_path 2)
+        HOME_PARTITION=$(partition_path 3)
+    fi
     [[ -b "$ESP" && -b "$ROOT" && -b "$HOME_PARTITION" ]] || \
         die "Could not locate the new partitions."
 
@@ -244,12 +309,67 @@ mount_filesystems() {
 }
 
 install_base_system() {
+    local -a encryption_packages=()
+    [[ "$ENCRYPT" != yes ]] || encryption_packages=(cryptsetup lvm2)
     basestrap "$TARGET" \
         base base-devel dinit seatd-dinit turnstile dbus-dinit \
         linux "${FIRMWARE_PACKAGES[@]}" "$MICROCODE_PACKAGE" \
-        efibootmgr git "$NETWORK_SERVICE-dinit" sudo zsh
+        efibootmgr egummiboot git "$NETWORK_SERVICE-dinit" sudo zsh \
+        "${encryption_packages[@]}"
     enable_pacman_parallel_downloads "$TARGET/etc/pacman.conf"
     fstabgen -U "$TARGET" > "$TARGET/etc/fstab"
+}
+
+# Unlock the container and activate its volumes from the initramfs.
+configure_encryption_hooks() {
+    local config="$TARGET/etc/mkinitcpio.conf"
+
+    # Placing keyboard before autodetect includes drivers for every keyboard, not
+    # just the one attached now; otherwise the passphrase could be impossible to type.
+    sed -Ei '/^HOOKS=/ {
+        s/ keyboard\>//
+        s/\<autodetect\>/keyboard autodetect/
+        s/\<filesystems\>/encrypt lvm2 filesystems/
+    }' "$config"
+    grep -Eq '^HOOKS=\(.*\<keyboard autodetect\>.*\<block\>.*\<encrypt lvm2 filesystems\>' "$config" || \
+        die "Could not add the encryption hooks to $config."
+}
+
+# The UKI embeds this file; edit it and run mkinitcpio -P to change parameters.
+write_kernel_command_line() {
+    local root_uuid luks_uuid kernel_parameters
+
+    root_uuid=$(blkid -s UUID -o value "$ROOT")
+    [[ -n "$root_uuid" ]] || die "Could not read the root filesystem UUID."
+    kernel_parameters="root=UUID=$root_uuid ${KERNEL_PARAMETERS[*]}"
+    if [[ "$ENCRYPT" == yes ]]; then
+        luks_uuid=$(blkid -s UUID -o value "$LUKS_PARTITION")
+        [[ -n "$luks_uuid" ]] || die "Could not read the LUKS container UUID."
+        kernel_parameters="cryptdevice=UUID=$luks_uuid:$CRYPT_NAME $kernel_parameters"
+    fi
+    mkdir -p "$TARGET/etc/kernel"
+    printf '%s\n' "$kernel_parameters" > "$TARGET/etc/kernel/cmdline"
+}
+
+# Replace the separate initramfs with a UKI, here and on every kernel update.
+# mkinitcpio assembles it with objcopy and the stub from egummiboot.
+build_unified_kernel_image() {
+    local preset="$TARGET/etc/mkinitcpio.d/linux.preset"
+
+    write_kernel_command_line
+    if [[ "$ENCRYPT" == yes ]]; then
+        configure_encryption_hooks
+    fi
+
+    [[ -f "$preset" ]] || die "Missing mkinitcpio preset: $preset"
+    sed -Ei "s|^default_image=.*|#&\ndefault_uki=\"/boot/$UKI_PATH\"|" "$preset"
+    grep -Fxq "default_uki=\"/boot/$UKI_PATH\"" "$preset" || \
+        die "Could not enable the unified kernel image in $preset."
+
+    mkdir -p "$TARGET/boot/${UKI_PATH%/*}"
+    artix-chroot "$TARGET" mkinitcpio -P
+    [[ -s "$TARGET/boot/$UKI_PATH" ]] || die "The unified kernel image was not created."
+    rm -f "$TARGET/boot/initramfs-linux.img"
 }
 
 configure_system() {
@@ -316,19 +436,13 @@ install_resolver() {
 }
 
 create_efi_entry() {
-    local root_uuid kernel_parameters
-
-    root_uuid=$(blkid -s UUID -o value "$ROOT")
-    [[ -n "$root_uuid" ]] || die "Could not read the root filesystem UUID."
-    kernel_parameters="root=UUID=$root_uuid ${KERNEL_PARAMETERS[*]} initrd=\\$MICROCODE_IMAGE initrd=\\initramfs-linux.img"
-
+    # The firmware expects backslashes and a path relative to the ESP.
     efibootmgr \
         --create \
         --disk "$DISK" \
         --part 1 \
         --label "Artix Linux" \
-        --loader '\vmlinuz-linux' \
-        --unicode "$kernel_parameters"
+        --loader "\\${UKI_PATH//\//\\}"
     efibootmgr --verbose
 }
 
@@ -345,6 +459,8 @@ main() {
     prompt_hostname
     step "Selecting partition sizes"
     prompt_partition_sizes
+    step "Selecting disk encryption"
+    prompt_encryption
     step "Selecting the network connection"
     prompt_network_mode
     step "Selecting firmware packages"
@@ -357,20 +473,22 @@ main() {
     mount_filesystems
     step "Installing the Artix base system"
     install_base_system
+    step "Building the unified kernel image"
+    build_unified_kernel_image
     step "Configuring the installed system"
     configure_system
     step "Installing dotfiles and yay"
     install_dotfiles_and_yay
     step "Enabling first-boot dinit services"
     enable_boot_services
-    step "Creating the EFISTUB firmware entry"
+    step "Creating the UEFI boot entry"
     create_efi_entry
     step "Installing DNS configuration for first boot"
     install_resolver
 
     echo
-    ui_summary "Artix is installed with a direct EFISTUB boot entry." \
-        "Hostname: $HOSTNAME" "Network: $NETWORK_MODE" \
+    ui_summary "Artix is installed and boots a unified kernel image directly." \
+        "Hostname: $HOSTNAME" "Network: $NETWORK_MODE" "Encryption: $ENCRYPT" \
         "Firmware: ${FIRMWARE_PACKAGES[*]}"
     echo "After rebooting, connect to the network and run:"
     echo "  /home/$USERNAME/dotfiles/setup.sh"
