@@ -15,7 +15,6 @@ Use this file as a map of the configuration in this repository (`~/dotfiles`) an
 - Labwc configuration: `~/dotfiles/.config/labwc/`; `rc.xml` contains window-manager bindings, four virtual desktops, window rules, and snap regions. `autostart` starts the panel and background/session services.
 - Waybar: `~/dotfiles/.config/waybar/`.
 - Rofi launcher and menus: `~/dotfiles/.config/rofi/` and Labwc menu: `~/dotfiles/.config/labwc/menu.xml`.
-- Input remapping: `~/dotfiles/.config/xremap/config.yml`.
 - Notifications: `~/dotfiles/.config/dunst/dunstrc`.
 - Output scale is set by the Labwc autostart entry for `eDP-1` (`wlr-randr --output eDP-1 --scale 2`). Review before changing display assumptions.
 - Labwc autostart launches services including Waybar, Dunst, PipeWire/WirePlumber, clipboard history, wallpaper, and user scripts. Avoid launching duplicate instances when debugging.
