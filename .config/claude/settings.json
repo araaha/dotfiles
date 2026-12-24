@@ -6,7 +6,8 @@
       "Bash(cargo tree)",
       "Bash(cargo tree *)",
       "Bash(pacman -Q*)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "model": "opus",
   "skillOverrides": {
@@ -14,7 +15,17 @@
     "anthropic-skills:iphone-widget-builder": "off",
     "anthropic-skills:morning": "off",
     "anthropic-skills:computer-use": "off",
-    "anthropic-skills:built-in-browser": "off"
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:skill-creator": "off",
+    "anthropic-skills:import-memory": "off"
   },
   "hooks": {
     "Stop": [
@@ -51,7 +62,6 @@
     "gopls-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
     "rust-analyzer-lsp@claude-plugins-official": true,
-    "context7@anthropic-plugin-directory": true,
     "runpod@runpod": false
   },
   "extraKnownMarketplaces": {
@@ -77,14 +87,19 @@
     },
     "claude-haiku-5-5": {
       "autoCompactWindow": 200000
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "medium"
     }
   },
+  "enableArtifact": false,
   "awaySummaryEnabled": false,
+  "tui": "fullscreen",
   "voice": {
     "enabled": true,
     "mode": "hold"
   },
-  "theme": "dark-ansi",
+  "theme": "custom:default",
   "editorMode": "vim",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true
