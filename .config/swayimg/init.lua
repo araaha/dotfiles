@@ -112,6 +112,11 @@ local function bind(mode, keys, handler)
     mode.on_key(keys, handler)
 end
 
+-- Stay silent on unbound keys instead of showing "Unhandled key".
+for _, mode in ipairs({ swayimg.viewer, swayimg.gallery, swayimg.slideshow }) do
+    mode.on_unassigned_key(function() end)
+end
+
 local function open_path(kind, path)
     if kind == "gallery" then
         return swayimg.gallery.select_path(path)
