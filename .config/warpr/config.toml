@@ -1,5 +1,13 @@
 [normal]
 acceleration = 8000                  # acceleration
+max_speed = 4000
+
+[pick]
+hold_delay=0
+notify=false
+
+[screenshot]
+notify=false
 
 [scroll]
 speed = 800                          # scroll_speed
@@ -29,3 +37,5 @@ start = ["H"]
 end = ["L"]          
 hint_activation = ["<A-x>"]
 activation = ["<A-c>"]
+screenshot_capture = ["d"]
+decelerator = [ "s" ]
