@@ -1,4 +1,13 @@
 {
+  "fileSuggestion": {
+    "type": "command",
+    "command": "~/dotfiles/.config/claude/file-suggestion.sh"
+  },
+  "env": {
+    "CLAUDE_CODE_HORIZONTAL_SCROLL": "0",
+    "CLAUDE_CODE_TMUX_TRUECOLOR": "1",
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/dotfiles/.config/claude/mods/status-row:~/dotfiles/.config/claude/mods/hide-welcome"
+  },
   "permissions": {
     "allow": [
       "Bash(cargo fmt --check)",
@@ -51,13 +60,7 @@
       }
     ]
   },
-  "statusLine": {
-    "type": "command",
-    "command": "~/.config/claude/statusline.sh",
-    "padding": 0,
-    "refreshInterval": 1,
-    "hideVimModeIndicator": false
-  },
+  "enableArtifact": false,
   "enabledPlugins": {
     "gopls-lsp@claude-plugins-official": true,
     "lua-lsp@claude-plugins-official": true,
@@ -92,15 +95,18 @@
       "effortLevel": "medium"
     }
   },
-  "enableArtifact": false,
+  "promptSuggestionEnabled": false,
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
   "voice": {
     "enabled": true,
     "mode": "hold"
   },
+  "prefersReducedMotion": false,
   "theme": "custom:default",
   "editorMode": "vim",
+  "switchModelsOnFlag": false,
+  "autoContinueAtUsageLimit": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true
 }
