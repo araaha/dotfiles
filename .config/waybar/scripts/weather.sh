@@ -1,8 +1,6 @@
 #!/bin/sh
 
-latitude="REDACTED"
-longitude="REDACTED"
-timezone="REDACTED"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/waybar-weather.env"
 api="https://api.open-meteo.com/v1/forecast"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/waybar-weather"
 
@@ -28,6 +26,10 @@ fallback() {
     fi
     exit 0
 }
+
+# Sets latitude, longitude and timezone; kept out of this public repo.
+[ -r "$config" ] && . "$config"
+[ -n "$latitude" ] && [ -n "$longitude" ] && [ -n "$timezone" ] || fallback
 
 weather=$(curl -fs --get \
     --connect-timeout 2 \
