@@ -41,9 +41,11 @@ if command -v uairctl >/dev/null; then
     time=$(timeout 0.5 uairctl fetch '{time}' 2>/dev/null)
     [ -n "$time" ] && [ "$time" != "00:00" ] && block "$insert" "$dark" "$time"
 fi
+# Effort is its first letter; "max" stays whole so it can't be read as medium.
+case $effort in low|medium|high|xhigh) effort=${effort:0:1} ;; esac
 m=$model; [ -n "$effort" ] && m="$model/$effort"
 [ -n "$m" ]     && block "$cmdline" "$dark" "$m"
-[ -n "$pct" ]   && pctblock "$replace" "$pct" "${pct%.*}% context"
+[ -n "$pct" ]   && pctblock "$replace" "$pct" "${pct%.*}% ctx"
 [ -n "$five" ]  && pctblock "$accent" "$five" "5h ${five%.*}%"
 [ -n "$seven" ] && pctblock "$terminal" "$seven" "7d ${seven%.*}%"
 right=$line right_width=$width
