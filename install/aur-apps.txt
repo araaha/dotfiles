@@ -10,8 +10,8 @@ ticker
 ttf-ms-fonts
 ttf-weather-icons
 uair
+warpr-bin
 witr-bin
 wl-gammarelay-rs
 xdg-desktop-portal-termfilechooser-nosystemd-git
 yavcpdf-bin
-warpr-bin
