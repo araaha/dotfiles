@@ -5,8 +5,8 @@ if not ok_ui or not ok_msgs or type(ui2.enable) ~= "function" or type(msgs.set_p
     return
 end
 local orig_set_pos = msgs.set_pos
-msgs.set_pos = function(tgt)
-    orig_set_pos(tgt)
+msgs.set_pos = function(tgt, ...)
+    orig_set_pos(tgt, ...) -- 0.13 passes a focus flag that makes g< enter the pager.
     if (tgt == "msg" or tgt == nil) and ui2.wins and ui2.wins.msg and vim.api.nvim_win_is_valid(ui2.wins.msg) then
         pcall(vim.api.nvim_win_set_config,
             ui2.wins.msg,
@@ -32,7 +32,7 @@ local ok_enable, err = pcall(ui2.enable, {
             height = 0.5,   -- Maximum height.
         },
         pager = {           -- Options related to message window.
-            height = 1,     -- Maximum height.
+            height = 0.999, -- Maximum height (1 or more means rows).
         },
     },
 })
