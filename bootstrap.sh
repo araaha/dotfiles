@@ -312,7 +312,7 @@ install_base_system() {
     local -a encryption_packages=()
     [[ "$ENCRYPT" != yes ]] || encryption_packages=(cryptsetup lvm2)
     basestrap "$TARGET" \
-        base base-devel dinit seatd-dinit turnstile dbus-dinit \
+        base binutils fakeroot gcc make patch pkgconf which dinit seatd-dinit turnstile dbus-dinit \
         linux "${FIRMWARE_PACKAGES[@]}" "$MICROCODE_PACKAGE" \
         efibootmgr egummiboot git "$NETWORK_SERVICE-dinit" sudo zsh \
         "${encryption_packages[@]}"

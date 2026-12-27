@@ -46,7 +46,7 @@ install_aur_packages() {
 install_labwc() (
     # Build outside the checkout; retain the package for reinstalling or rollback.
     local build_dir
-    sudo pacman -S --needed base-devel
+    sudo pacman -S --needed binutils fakeroot gcc make patch pkgconf which
     mkdir -p -- "${XDG_CACHE_HOME:-$HOME/.cache}"
     build_dir=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/labwc-patched.XXXXXX")
     cp -- "$DOTS/install/labwc-patched/"* "$build_dir/"
