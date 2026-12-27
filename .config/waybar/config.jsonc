@@ -19,7 +19,8 @@
         "bluetooth",
         "wireplumber",
         "custom/weather",
-        "custom/uair"
+        "custom/uair",
+        "custom/vpn"
     ],
     "modules-center": [
         "clock"
@@ -107,6 +108,14 @@
         "input-filename": "temp1_input",
         "interval": 1,
         "format": " {temperatureC}°C",
+        "tooltip": false
+    },
+
+    "custom/vpn": {
+        "exec": "$HOME/.config/waybar/scripts/vpn.sh",
+        "interval": 1,
+        "format": "󰖂 {text}",
+        "hide-empty-text": true,
         "tooltip": false
     },
 

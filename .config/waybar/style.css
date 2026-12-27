@@ -34,6 +34,7 @@ window#waybar {
 #battery,
 #memory,
 #temperature,
+#custom-vpn,
 #network {
     color: @bg;
     padding: 0 10px;
@@ -66,6 +67,7 @@ window#waybar {
     background: @white;
 }
 
+#custom-vpn,
 #network {
     background: @orange;
 }
