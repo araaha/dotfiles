@@ -2,6 +2,7 @@ local M = {}
 local runners = {
     go = { "go", "run" },
     python = { "python" },
+    rust = { "cargo", "run", "--quiet" }
 }
 
 function M.run()
@@ -18,8 +19,20 @@ function M.run()
         return
     end
 
-    local args = vim.list_extend(vim.deepcopy(cmd), { file })
-    local ok, err = pcall(vim.system, args, { text = true }, vim.schedule_wrap(function(result)
+    local args = vim.deepcopy(cmd)
+    if ft == "rust" then
+        -- cargo finds the project from the cwd and takes a target name, not a file
+        local bin = file:match("/src/bin/([^/]+)%.rs$")
+        local example = file:match("/examples/([^/]+)%.rs$")
+        if bin then
+            vim.list_extend(args, { "--bin", bin })
+        elseif example then
+            vim.list_extend(args, { "--example", example })
+        end
+    else
+        table.insert(args, file)
+    end
+    local ok, err = pcall(vim.system, args, { text = true, cwd = vim.fs.dirname(file) }, vim.schedule_wrap(function(result)
         local output = vim.trim(result.stdout or "")
         local errors = vim.trim(result.stderr or "")
         if output ~= "" then
