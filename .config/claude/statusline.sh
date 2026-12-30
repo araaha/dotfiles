@@ -1,21 +1,20 @@
 #!/bin/bash
 # Claude Code status line, laid out like the nvim statusline (lua/ui/statusline.lua):
 #   left:  project folder (vim mode is shown by Claude Code's built-in indicator)
-#   right: uair countdown, model/effort, context, 5-hour and 7-day usage
+#   right: uair countdown, model/effort, context, 5-hour usage
 # Context is measured against the auto-compact window (autoCompactWindow).
 
-IFS=$'\037' read -r project model effort pct five seven <<EOT
+IFS=$'\037' read -r project model effort pct five <<EOT
 $(jq -r '[(.workspace.project_dir // .workspace.current_dir // .cwd // ""),
           (.model.id // "" | ltrimstr("claude-") | split("-")[0]),
           (.effort.level // ""),
           (.context_window.used_percentage // "" | tostring),
-          (.rate_limits.five_hour.used_percentage // "" | tostring),
-          (.rate_limits.seven_day.used_percentage // "" | tostring)] | join("\u001f")')
+          (.rate_limits.five_hour.used_percentage // "" | tostring)] | join("\u001f")')
 EOT
 
 # nvim statusline palette
 dark=242424
-accent=7DAEA3 insert=9DC365 replace=D3869B cmdline=FE8019 terminal=E6DBAF
+accent=7DAEA3 insert=9DC365 replace=D3869B cmdline=FE8019
 error=fb4934
 
 rgb() { printf '%d;%d;%d' "0x${1:0:2}" "0x${1:2:2}" "0x${1:4:2}"; }
@@ -47,7 +46,6 @@ m=$model; [ -n "$effort" ] && m="$model/$effort"
 [ -n "$m" ]     && block "$cmdline" "$dark" "$m"
 [ -n "$pct" ]   && pctblock "$replace" "$pct" "${pct%.*}% ctx"
 [ -n "$five" ]  && pctblock "$accent" "$five" "5h ${five%.*}%"
-[ -n "$seven" ] && pctblock "$terminal" "$seven" "7d ${seven%.*}%"
 right=$line right_width=$width
 
 # Fill the middle so the right side ends at the terminal's edge. Claude Code
