@@ -1,3 +1,11 @@
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CURRENT_DESKTOP=labwc
+export XDG_DATA_DIRS="/usr/local/share:/usr/share"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+export XDG_STATE_HOME="$HOME/.local/state"
+
 export BAT_THEME="gruvbox-modified"
 export BUN_INSTALL="$XDG_DATA_HOME/bun"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
@@ -31,12 +39,5 @@ export SYSTEMD_PAGER="glimpse"
 export SYSTEMD_PAGERSECURE=true
 export VISUAL="/usr/bin/nvim"
 export WORDCHARS="_*?[]~&;!#$%^(){<>=."
-export XDG_CACHE_HOME="$HOME/.cache"
-export XDG_CONFIG_HOME="$HOME/.config"
-export XDG_CURRENT_DESKTOP=labwc
-export XDG_DATA_DIRS="/usr/local/share:/usr/share"
-export XDG_DATA_HOME="$HOME/.local/share"
-export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-export XDG_STATE_HOME="$HOME/.local/state"
 export _ZO_DATA_DIR="$HOME/.local/share/zoxide/"
 export _ZO_ECHO=0
