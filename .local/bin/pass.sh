@@ -16,11 +16,11 @@ otp_uri=''
 otp_method=''
 
 menu() {
-    rofi -dmenu -i -no-auto-select -no-custom -p "$1"
+    fuzzel --dmenu --only-match -p "$1"
 }
 
 fail() {
-    printf 'rofi-pass: %s\n' "$1" >&2
+    printf 'pass.sh: %s\n' "$1" >&2
     return 1
 }
 
@@ -226,7 +226,7 @@ main() {
     local tool file field
     local -a entries=()
 
-    for tool in pass rofi wtype wl-copy wl-paste; do
+    for tool in pass fuzzel wtype wl-copy wl-paste; do
         command -v "$tool" >/dev/null || { fail "Missing command: $tool"; return 1; }
     done
     [[ -d $store ]] || { fail 'Password store does not exist.'; return 1; }
@@ -236,7 +236,7 @@ main() {
     done
     [[ ${#entries[@]} -gt 0 ]] || return 0
 
-    selected=$(printf '%s\n' "${entries[@]%.gpg}" | menu '  ') || return 0
+    selected=$(printf '%s\n' "${entries[@]%.gpg}" | menu ' ') || return 0
     [[ -n $selected && -f $store/$selected.gpg ]] || return 0
     load_entry || return 1
 
@@ -247,7 +247,7 @@ main() {
             for field in "${!fields[@]}"; do
                 [[ $field == autotype || $field == pass ]] || printf '%s\n' "$field"
             done | sort
-        } | menu '  '
+        } | menu ' '
     ) || return 0
 
     if [[ $field == autotype ]]; then

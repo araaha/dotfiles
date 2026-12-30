@@ -19,6 +19,7 @@ dunst
 fd
 ffmpegthumbnailer
 firefox
+fuzzel
 fzf
 gdu
 gnome-keyring
@@ -33,6 +34,7 @@ impala
 jq
 lazygit
 libnotify
+libqalculate
 light
 lua-language-server
 mandoc

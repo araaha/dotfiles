@@ -210,27 +210,22 @@
     </keybind>
     <keybind key="C-A-p">
       <action name="Execute">
-      <command>env PASSWORD_STORE_DIR=/home/araaha/.local/share/pass GNUPGHOME=/home/araaha/.local/share/.gnupg rofi-pass.sh</command>
+      <command>env PASSWORD_STORE_DIR=/home/araaha/.local/share/pass GNUPGHOME=/home/araaha/.local/share/.gnupg pass.sh</command>
       </action>
     </keybind>
     <keybind key="C-A-r">
       <action name="Execute">
-        <command>rofi -show-icons -show drun -modi drun</command>
+        <command>fuzzel</command>
       </action>
     </keybind>
     <keybind key="C-A-q">
       <action name="Execute">
-        <command>rofi -show calc -modi calc -hint-welcome "" -hint-result " " -no-show-match -no-sort -terse -no-bold -calc-command "printf '%s' '{result}' | wl-copy" -kb-secondary-copy "" -kb-accept-entry "Return"</command>
+        <command>calc.sh</command>
       </action>
     </keybind>
     <keybind key="C-A-c">
       <action name="Execute">
-        <command>sh -c "cliphist list | rofi -dmenu -p ' 󰅍 ' -display-columns 2 | cliphist decode | wl-copy"</command>
-      </action>
-    </keybind>
-    <keybind key="C-A-e">
-      <action name="Execute">
-        <command>rofi -show window</command>
+        <command>sh -c "cliphist list | fuzzel --dmenu --only-match --with-nth=2 -p '󰅍 ' | cliphist decode | wl-copy"</command>
       </action>
     </keybind>
     <keybind key="C-A-t">
