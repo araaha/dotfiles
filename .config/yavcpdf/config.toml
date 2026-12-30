@@ -27,6 +27,7 @@ style = "pending"
 [[statusbar.right]]
 text = "{message}"
 priority = 80
+timeout = 400
 [[statusbar.right]]
 text = "{search}"
 style = "search"
@@ -82,6 +83,3 @@ hint = ["<A-c>"]
 edge_left = ["H", "0"]
 save_image = ["d"]
 edge_right = ["L"]
-
-[web_search]
-arxiv = { keys = "sa", url = "https://arxiv.org/search/?query={}&searchtype=all" }
