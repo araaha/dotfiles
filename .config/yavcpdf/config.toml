@@ -10,6 +10,9 @@ image_dpi = 1200
 image_dir = "~/Screenshots"
 note_icon_size = 10.0
 
+[overview]
+mark = "box"
+
 [statusbar]
 visible = false
 [[statusbar.left]]
