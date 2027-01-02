@@ -40,8 +40,8 @@ email() {
 }
 vpn() {
     if ip link show oracle &>/dev/null; then
-        sudo wg-quick down oracle
+        wg-quick down oracle
     else
-        sudo wg-quick up oracle
+        wg-quick up oracle
     fi
 }
