@@ -68,7 +68,7 @@ trash = [
 	{ run = "ya pub trash-empty --list %S",   desc = "Empty trash bin" },
 ]
 image = [
-    { run = "swayimg %s", orphan = true, desc = "swayimg" },
+    { run = "rivvc %s", orphan = true, desc = "rivvc" },
 ]
 
 [open]

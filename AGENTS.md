@@ -26,7 +26,7 @@ Use this file as a map of the configuration in this repository (`~/dotfiles`) an
 - Terminal and multiplexer: `~/dotfiles/.config/alacritty/` and `~/dotfiles/.config/tmux/`.
 - Editor: `~/dotfiles/.config/nvim/`.
 - File manager and portal chooser: `~/dotfiles/.config/yazi/` and `~/dotfiles/.config/xdg-desktop-portal-termfilechooser/`.
-- Media, images, and documents: `mpv/`, `swayimg/`, and `yavcpdf/` under `~/dotfiles/.config/`.
+- Media, images, and documents: `mpv/`, `rivvc/`, and `yavcpdf/` under `~/dotfiles/.config/`.
 
 ## Change guidance
 

@@ -544,5 +544,5 @@ desc = "Open Omni Trash"
 
 [[mgr.prepend_keymap]]
 on   = [ "s", "x" ]
-run  = [ "shell --orphan -- swayimg %s", "toggle_all --state=off" ]
-desc = "Open Swayimg"
+run  = [ "shell --orphan -- rivvc %s", "toggle_all --state=off" ]
+desc = "Open rivvc"

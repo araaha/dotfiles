@@ -65,7 +65,6 @@ rust
 shellcheck-bin
 slurp
 swaybg
-swayimg
 tmux
 tree-sitter-cli
 ty
